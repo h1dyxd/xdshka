@@ -1,0 +1,298 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# ═══════════════════════════════════════════════════════════════
+#  «Пепел Эльдории» — тёмное фэнтези-оформление для D&D-кампании
+#  Тема: plugins/ashes-theme + quartz/styles/custom.scss
+# ═══════════════════════════════════════════════════════════════
+configuration:
+  pageTitle: Пепел Эльдории
+  pageTitleSuffix: ""
+  enableSPA: true
+  enablePopovers: true
+  analytics:
+    provider: plausible
+  locale: ru-RU
+  baseUrl: pepel-eldorii.example.com
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+  theme:
+    fontOrigin: local
+    cdnCaching: false
+    typography:
+      title:
+        name: Ruslan Display
+      header:
+        name: Cormorant
+        weights: [500, 600, 700]
+        includeItalic: true
+      body:
+        name: Literata
+        weights: [400, 500, 600, 700]
+        includeItalic: true
+      code:
+        name: JetBrains Mono
+        weights: [400, 600]
+    colors:
+      # ── Светлая тема: «старый пергамент» ─────────────────────
+      lightMode:
+        light: "#f3e9d2"
+        lightgray: "#e8dab9"
+        gray: "#b9a37c"
+        darkgray: "#6d5a3d"
+        dark: "#2b2114"
+        secondary: "#8a3324"
+        tertiary: "#4f6d43"
+        highlight: rgba(138, 51, 36, 0.08)
+        textHighlight: rgba(212, 164, 55, 0.45)
+      # ── Тёмная тема: «ночь у очага» ──────────────────────────
+      darkMode:
+        light: "#0c0a13"
+        lightgray: "#151121"
+        gray: "#3d3353"
+        darkgray: "#b7a78f"
+        dark: "#f0e6d2"
+        secondary: "#d8a83e"
+        tertiary: "#8a6fd1"
+        highlight: rgba(216, 168, 62, 0.1)
+        textHighlight: rgba(216, 168, 62, 0.35)
+plugins:
+  # ── База ────────────────────────────────────────────────────
+  - source: "@quartz-community/created-modified-date"
+    enabled: true
+    options:
+      defaultDateType: modified
+      priority: [frontmatter, git, filesystem]
+    order: 10
+  - source: "@quartz-community/syntax-highlighting"
+    enabled: true
+    options:
+      theme:
+        light: github-light
+        dark: github-dark
+      keepBackground: false
+    order: 20
+  - source: "@quartz-community/obsidian-flavored-markdown"
+    enabled: true
+    options:
+      enableInHtmlEmbed: false
+      enableCheckbox: true
+    order: 30
+  - source: "@quartz-community/github-flavored-markdown"
+    enabled: true
+    order: 40
+  - source: "@quartz-community/table-of-contents"
+    enabled: true
+    order: 50
+    layout:
+      position: right
+      priority: 30
+  - source: "@quartz-community/crawl-links"
+    enabled: true
+    options:
+      markdownLinkResolution: shortest
+    order: 60
+  - source: "@quartz-community/description"
+    enabled: true
+    order: 70
+  - source: "@quartz-community/latex"
+    enabled: false
+    order: 80
+  - source: "@quartz-community/citations"
+    enabled: false
+    order: 85
+  - source: "@quartz-community/hard-line-breaks"
+    enabled: false
+    order: 90
+  - source: "@quartz-community/ox-hugo"
+    enabled: false
+    order: 91
+  - source: "@quartz-community/roam"
+    enabled: false
+    order: 92
+  - source: "@quartz-community/quartz-fonts"
+    enabled: false
+  - source: "@quartz-themes/core"
+    enabled: false
+  - source: "@quartz-community/remove-draft"
+    enabled: true
+  - source: "@quartz-community/explicit-publish"
+    enabled: false
+  - source: "@quartz-community/alias-redirects"
+    enabled: true
+  - source: "@quartz-community/content-index"
+    enabled: true
+    options:
+      enableSiteMap: true
+      enableRSS: true
+  - source: "@quartz-community/favicon"
+    enabled: true
+  - source: "@quartz-community/og-image"
+    enabled: true
+  - source: "@quartz-community/cname"
+    enabled: true
+  - source: "@quartz-community/canvas-page"
+    enabled: true
+  # ── Типы страниц ────────────────────────────────────────────
+  - source: "@quartz-community/content-page"
+    enabled: true
+  - source: "@quartz-community/folder-page"
+    enabled: true
+  - source: "@quartz-community/tag-page"
+    enabled: true
+  - source: "@quartz-community/explorer"
+    enabled: true
+    layout:
+      position: left
+      priority: 50
+  - source: "@quartz-community/graph"
+    enabled: true
+    layout:
+      position: right
+      priority: 10
+  - source: "@quartz-community/search"
+    enabled: true
+    layout:
+      position: left
+      priority: 20
+      group: toolbar
+      groupOptions:
+        grow: true
+  - source: "@quartz-community/backlinks"
+    enabled: true
+    layout:
+      position: right
+      priority: 50
+  - source: "@quartz-community/article-title"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 10
+  - source: "@quartz-community/content-meta"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 20
+  - source: "@quartz-community/tag-list"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 30
+  - source: "@quartz-community/page-title"
+    enabled: true
+    layout:
+      position: left
+      priority: 10
+  - source: "@quartz-community/darkmode"
+    enabled: true
+    layout:
+      position: left
+      priority: 30
+      group: toolbar
+  - source: "@quartz-community/reader-mode"
+    enabled: true
+    layout:
+      position: left
+      priority: 35
+      group: toolbar
+  - source: "@quartz-community/breadcrumbs"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 5
+      condition: not-index
+  - source: "@quartz-community/comments"
+    enabled: false
+  - source: "@quartz-community/footer"
+    enabled: true
+    options:
+      links:
+        Карта королевства: Хроники/Мир/Карта-Эльдории
+        Домашние правила: Правила-дома
+    layout:
+      position: footer
+      priority: 50
+  - source: "@quartz-community/recent-notes"
+    enabled: true
+    options:
+      title: Свежие записи
+      limit: 5
+      showTags: true
+      linkToMore: false
+      hideTagPages: true
+      hideFolderPages: true
+    layout:
+      position: left
+      priority: 40
+  - source: "@quartz-community/spacer"
+    enabled: true
+    options: {}
+    order: 25
+    layout:
+      position: left
+      priority: 25
+      display: mobile-only
+  - source: "@quartz-community/bases-page"
+    enabled: true
+    options: {}
+    order: 50
+  - source: "@quartz-community/note-properties"
+    enabled: true
+    options:
+      includeAll: true
+      includedProperties: []
+      excludedProperties: []
+      hidePropertiesView: false
+      delimiters: "---"
+      language: yaml
+    order: 5
+    layout:
+      position: beforeBody
+      priority: 15
+      display: all
+  - source: "@quartz-community/unlisted-pages"
+    enabled: true
+    options: {}
+    order: 45
+  - source: "@quartz-community/encrypted-pages"
+    enabled: true
+    options:
+      iterations: 600000
+      passwordField: password
+      unlistWhenEncrypted: false
+      outputPath: static/encryptedContentIndex.json
+    order: 900
+  - source: "@quartz-community/stacked-pages"
+    enabled: false
+  # ── Тема кампании (анимации, эффекты, переходы) ─────────────
+  - source: "./plugins/ashes-theme"
+    enabled: true
+    layout:
+      position: beforeBody
+      priority: 1
+      display: all
+layout:
+  groups:
+    toolbar:
+      priority: 35
+      direction: row
+      gap: 0.5rem
+  byPageType:
+    "404":
+      positions:
+        beforeBody: []
+        left: []
+        right: []
+    content: {}
+    folder:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    tag:
+      exclude:
+        - reader-mode
+      positions:
+        right: []
+    canvas: {}
+    bases: {}
