@@ -57,11 +57,26 @@ export const Assets: QuartzEmitterPlugin = () => {
         if (ext === ".md" || excludeExtensions.has(ext)) continue
 
         if (changeEvent.type === "add" || changeEvent.type === "change") {
-          yield copyFile(ctx.argv, changeEvent.path)
+          try {
+            yield copyFile(ctx.argv, changeEvent.path)
+          } catch (err) {
+            // Источник мог исчезнуть между событием и сборкой (Obsidian sync,
+            // переименование и т.п.) — не роняем весь rebuild.
+            if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err
+          }
         } else if (changeEvent.type === "delete") {
           const name = slugifyFilePath(changeEvent.path)
           const dest = joinSegments(ctx.argv.output, name) as FilePath
-          await fs.promises.unlink(dest)
+          try {
+            await fs.promises.unlink(dest)
+          } catch (err) {
+            const code = (err as NodeJS.ErrnoException).code
+            // Файла уже нет (удалила предыдущая сборка или другой процесс) —
+            // это не ошибка. На Windows также игнорируем блокировки файла
+            // (EPERM/EBUSY: антивирус, открытый браузером файл) — иначе
+            // ошибка зацикливает watch-режим навсегда.
+            if (code !== "ENOENT" && code !== "EPERM" && code !== "EBUSY") throw err
+          }
         }
       }
     },
