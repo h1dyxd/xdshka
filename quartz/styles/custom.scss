@@ -821,7 +821,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   opacity: 0.82;
   line-height: 1.5;
   border-radius: 8px;
-  padding: 0.14rem 0.8rem 0.14rem 0.55rem;
+  padding: 0.14rem 0.55rem;
   margin: 0.05rem 0;
   transition: background 0.25s var(--ash-ease), color 0.2s, padding 0.3s var(--ash-ease), opacity 0.2s;
   &:hover {
@@ -829,14 +829,14 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     color: var(--dark);
     opacity: 1;
     padding-left: 0.8rem;
-    padding-right: 0.55rem;
+    padding-right: 0.3rem;
   }
   &.active, &.is-active {
     background: linear-gradient(90deg, var(--ash-gold-soft), transparent 80%);
     border-left: 2px solid var(--ash-gold);
     border-radius: 0 8px 8px 0;
     padding-left: 0.65rem;
-    padding-right: calc(0.7rem - 2px);
+    padding-right: calc(0.45rem - 2px);
     color: var(--secondary);
     font-weight: 600;
     opacity: 1;
@@ -2725,6 +2725,10 @@ img.ash-parallax {
     /* 125px (симметрия без плеера) − 42px (панель) − 19.2px (gap сайдбара) */
     margin-top: 64px;
   }
+  /* ash-soft прячет граф: его отступ под сдвинутый плеер переходит следующему блоку */
+  html.ash-soft .sidebar.right:has(> .ash-music) > .graph + * {
+    margin-top: 64px;
+  }
 }
 /* Планшет/мобиле: правая колонка — сетка, плеер занимает весь ряд */
 @media all and not ($desktop) {
@@ -2999,6 +3003,30 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     flex: 0 0 40px;
     padding: 6px;
     margin: -6px;
+  }
+  /* Панель проводника (fixed, прижата вправо, выезжает из-за края) на узком
+     экране заходила на кнопку-бургер: у пакета max-width min(86vw, 340px), и на
+     375px её левый край был на 41px — поверх кружка (16–56px). Теперь край
+     панели не левее 64px (кнопка + 8px). % у fixed считается от окна без скроллбара.
+     backdrop-filter снят: фон панели непрозрачен на 96%, размытия не видно,
+     а без GPU оно пересчитывается в каждом кадре выезда. */
+  .sidebar.left .explorer.nav-files-container .explorer-content {
+    max-width: min(340px, calc(100% - 76px));
+    backdrop-filter: none;
+  }
+  /* Пока JS темы не расставил панель (инлайн transform), она спрятана за правым
+     краем и без transition. Иначе при первом открытии сайта она мелькала на
+     кнопке и с анимацией уезжала: позицию fixed тема вставляет из JS позже. */
+  .sidebar.left .explorer.nav-files-container .explorer-content:not([style*="transform"]) {
+    visibility: hidden !important;
+    transform: translateX(calc(100% + 2rem)) !important;
+    transition: none !important;
+  }
+  /* Анимация появления проводника (ash-explorer-in: translateY + scale) на мобиле
+     сжимала кружок-бургер, а transform на .explorer делал его опорой для fixed-панели:
+     панель на 0.7 с вставала на кнопку и потом уезжала. На мобиле блок не анимируем. */
+  .sidebar.left .explorer.nav-files-container.ash-tree-initial {
+    animation: none;
   }
 
   /* Название сайта: одна строка, по вертикали вровень с кнопкой проводника */

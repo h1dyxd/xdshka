@@ -158,6 +158,27 @@ try {
     to: `      document.addEventListener("wheel", function (e) { if (ashGraphHot(e)) tick() }, { passive: true, capture: true })
       document.addEventListener("pointermove", function (e) { if (ashGraphHot(e)) tick() }, { passive: true, capture: true })`,
   },
+  /* Проводник на мобиле: первое состояние панели (при загрузке, после
+     появления стилей из JS) ставится без анимации, иначе панель видно, пока
+     она уезжает. Анимация включается с первого нажатия на бургер. */
+  {
+    name: "explorer: flag on first burger click",
+    marker: "window.__ashExpUser = true",
+    from: "if (mb) ashUnlockExplorer()",
+    to: "if (mb) { window.__ashExpUser = true; ashUnlockExplorer() }",
+  },
+  {
+    name: "explorer: no slide before first click (closed)",
+    marker: 'window.__ashExpUser ? "transform 0.45s var(--ash-ease), visibility 0s linear 0.45s"',
+    from: '"transform 0.45s var(--ash-ease), visibility 0s linear 0.45s"',
+    to: 'window.__ashExpUser ? "transform 0.45s var(--ash-ease), visibility 0s linear 0.45s" : "none"',
+  },
+  {
+    name: "explorer: no slide before first click (open)",
+    marker: 'window.__ashExpUser ? "transform 0.45s var(--ash-ease), visibility 0s" :',
+    from: '"transform 0.45s var(--ash-ease), visibility 0s"',
+    to: 'window.__ashExpUser ? "transform 0.45s var(--ash-ease), visibility 0s" : "none"',
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {

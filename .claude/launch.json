@@ -2,10 +2,17 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "public",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-public.mjs", "8080"],
-      "port": 8080
+      "name": "dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "quartz",
+        "build",
+        "--serve",
+        "--port",
+        "1488",
+        "--watch"
+      ],
+      "port": 1488
     }
   ]
 }
