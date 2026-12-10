@@ -4,7 +4,7 @@
 #  Тема: plugins/ashes-theme + quartz/styles/custom.scss
 # ═══════════════════════════════════════════════════════════════
 configuration:
-  pageTitle: Пепел Эльдории
+  pageTitle: Аурелия
   pageTitleSuffix: ""
   enableSPA: true
   enablePopovers: true
@@ -142,6 +142,13 @@ plugins:
     enabled: true
   - source: "@quartz-community/explorer"
     enabled: true
+    options:
+      title: Проводник
+      folderClickBehavior: collapse
+      folderDefaultState: open
+      useSavedState: true
+      # Восстанавливаем настоящие имена папок/файлов из filePath (в slugs они в нижнем регистре)
+      mapFn: "(node) => { const base = (p) => { const s = String(p).split('/').pop() || ''; return s.replace(/[.]md$/, '') }; const orig = (n, d) => { let fp = null; const find = (x) => { if (fp) return; if (x.data && x.data.filePath) { fp = x.data.filePath; return } (x.children || []).forEach(find) }; find(n); if (!fp) return ''; return String(fp).split('/')[d] || '' }; const walk = (n) => { if (n.isFolder) { if (!(n.data && n.data.title)) n.displayName = orig(n, n.slugSegments.length - 1) || n.slugSegment } else if (n.data && n.data.filePath) { n.displayName = base(n.data.filePath) } (n.children || []).forEach(walk) }; walk(node); return node }"
     layout:
       position: left
       priority: 50
@@ -169,7 +176,7 @@ plugins:
       position: beforeBody
       priority: 10
   - source: "@quartz-community/content-meta"
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 20
@@ -196,34 +203,24 @@ plugins:
       priority: 35
       group: toolbar
   - source: "@quartz-community/breadcrumbs"
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 5
       condition: not-index
   - source: "@quartz-community/comments"
     enabled: false
-  - source: "@quartz-community/footer"
+  - source: "@eldoria/footer"
     enabled: true
     options:
       links:
-        Карта королевства: Хроники/Мир/Карта-Эльдории
-        Домашние правила: Правила-дома
+       ютуб: https://www.youtube.com/@kubvgovne
+       тгк: https://t.me/h1dyxd
     layout:
       position: footer
       priority: 50
   - source: "@quartz-community/recent-notes"
-    enabled: true
-    options:
-      title: Свежие записи
-      limit: 5
-      showTags: true
-      linkToMore: false
-      hideTagPages: true
-      hideFolderPages: true
-    layout:
-      position: left
-      priority: 40
+    enabled: false
   - source: "@quartz-community/spacer"
     enabled: true
     options: {}
@@ -242,7 +239,7 @@ plugins:
       includeAll: true
       includedProperties: []
       excludedProperties: []
-      hidePropertiesView: false
+      hidePropertiesView: true
       delimiters: "---"
       language: yaml
     order: 5
@@ -265,7 +262,9 @@ plugins:
   - source: "@quartz-community/stacked-pages"
     enabled: false
   # ── Тема кампании (анимации, эффекты, переходы) ─────────────
-  - source: "./plugins/ashes-theme"
+  # npm-пакет: работает и на Windows без symlink-прав.
+  # Установка: npm install ./eldoria-ashes-theme-1.0.0.tgz
+  - source: "@eldoria/ashes-theme"
     enabled: true
     layout:
       position: beforeBody

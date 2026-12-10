@@ -1,0 +1,35 @@
+{
+  "name": "@eldoria/footer",
+  "version": "1.0.0",
+  "description": "Футер кампании «Пепел Эльдории» — заменяет стандартный «Создано с помощью Quartz».",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/index.js",
+    "./components": "./dist/components/index.js",
+    "./package.json": "./package.json"
+  },
+  "quartz": {
+    "name": "eldoria-footer",
+    "displayName": "Футер кампании «Пепел Эльдории»",
+    "category": "component",
+    "version": "1.0.0",
+    "quartzVersion": ">=5.0.0",
+    "defaultOrder": 50,
+    "defaultEnabled": true,
+    "defaultOptions": {},
+    "components": {
+      "Footer": {
+        "displayName": "Футер кампании",
+        "defaultPosition": "footer",
+        "defaultPriority": 50
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "rebuild": "esbuild index.ts --bundle --format=esm --platform=node --outfile=dist/index.js && esbuild components/index.ts --bundle --format=esm --platform=node --outfile=dist/components/index.js && npm pack"
+  }
+}

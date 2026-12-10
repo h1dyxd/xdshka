@@ -1,0 +1,69 @@
+{
+  "content\\Слоп-пример\\Медиа\\59fccb89143120a24bd5a3fd5f1eb117.jpg": {
+    "sourceHash": "c46e86efe3f13c16b98d16672be2dd05884d0b9e20fe3eaf217ae9cbf82bd50d",
+    "optimizedHash": "15377329cf49d23317a90268110ce9817c88b6597acf3e2627763afedee40f2c",
+    "bytesBefore": 27765,
+    "bytesAfter": 22082
+  },
+  "content\\Слоп-пример\\Медиа\\8b8fdf0b7570a6fd99fe9ed311c179b8.jpg": {
+    "sourceHash": "6bb898aff15d23fc3c94ec9bac044b0255077da701be83d7b337acc12093d791",
+    "optimizedHash": "aaebb9daf1b1457094cf0ac643c2de31db8734adc4b81d4d666ad82a3d9adb12",
+    "bytesBefore": 51642,
+    "bytesAfter": 48008
+  },
+  "content\\Слоп-пример\\Медиа\\brunhilda.jpg": {
+    "sourceHash": "bcc96e250384e45fdfbadde4801af9e5953cc1533db6521bee9ec9e9495240e0",
+    "optimizedHash": "4669dc856471eb44aeed9c12e29add2fa505a9d32102cb0b23efbdef6311ca18",
+    "bytesBefore": 230507,
+    "bytesAfter": 148505
+  },
+  "content\\Слоп-пример\\Медиа\\fenrik.jpg": {
+    "sourceHash": "133afb3be5860eaa1c487c9a8afe303d420fdcd3a0d0ce7e8a3aa5ff60e7f7c6",
+    "optimizedHash": "f00e965406b3f738cf692a98df6f1c0dea0b7db0df6c2abb2ee5f9dff0c66d47",
+    "bytesBefore": 171242,
+    "bytesAfter": 101377
+  },
+  "content\\Слоп-пример\\Медиа\\hero-banner.jpg": {
+    "sourceHash": "f53c1ccc6bc38e5f1cee33085a51c6575bb0e1a54dcef5c28994e5b331e3a421",
+    "optimizedHash": "e4881dacfb88499c9e447ec1619af70dbd87e46995dd0260594e6a88525ece2d",
+    "bytesBefore": 137136,
+    "bytesAfter": 83082
+  },
+  "content\\Слоп-пример\\Медиа\\kael.jpg": {
+    "sourceHash": "ce0d23a3b76b0df2fa216dd3a46c163087d7b0a0b8bc24ffdc707324e4c97fff",
+    "optimizedHash": "853d13c0fc3314b22581ecc074de29bc6ab2600d79e6d2dc7f4c0ebe3a323e6e",
+    "bytesBefore": 169365,
+    "bytesAfter": 107585
+  },
+  "content\\Слоп-пример\\Медиа\\karta-eldorii.jpg": {
+    "sourceHash": "6ef1570281cb683b9389632c0eb97c5045be98bcc95dabcad8c7e74e912b31fb",
+    "optimizedHash": "78e5b7b1ccf89296a03302cdc9e25970d65c1ff0d492a0d7342da1602772ac51",
+    "bytesBefore": 460205,
+    "bytesAfter": 311046
+  },
+  "content\\Слоп-пример\\Медиа\\sessiya-1.jpg": {
+    "sourceHash": "f54ebe368cc2a86f1016c22ec4bf51dadd0a5746398d949245b6a89737e3ec89",
+    "optimizedHash": "a5b718f3161aa47411d6dac824587f62c774a2b505ac76c7dbe9a86ebd2a59cb",
+    "bytesBefore": 246655,
+    "bytesAfter": 164248
+  },
+  "content\\Слоп-пример\\Медиа\\sessiya-3.jpg": {
+    "sourceHash": "9fad9913d3fc98e53eb4833fce983d7d8737d47789a285784f90042d94afb833",
+    "optimizedHash": "b8d23d0c4cbcdc339b507be30c50381b5715c452913f4ebe983a3a1ed6f51406",
+    "bytesBefore": 214517,
+    "bytesAfter": 136045
+  },
+  "content\\Слоп-пример\\Медиа\\vellan.jpg": {
+    "sourceHash": "61c7ade2949730bf3d24a9f37d50b449c889ccfd03b1ae980627549981c56466",
+    "optimizedHash": "caaca04bbec33b2e658d359678877cdf495006fe7c0fc3a93ff1a49189da4eb6",
+    "bytesBefore": 181783,
+    "bytesAfter": 113765
+  },
+  "content/Слоп-пример/Медиа/karta-eldorii.webp": {
+    "sourceHash": "6ef1570281cb683b9389632c0eb97c5045be98bcc95dabcad8c7e74e912b31fb",
+    "optimizedHash": "d6cd8af14445d81242dfd7db90beaedf3d7399a1af67ba79da2acd046d0f4b3f",
+    "bytesBefore": 460205,
+    "bytesAfter": 383994,
+    "quality": 82
+  }
+}

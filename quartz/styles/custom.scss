@@ -15,13 +15,28 @@
   --ash-violet: #8a6fd1;
   --ash-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ash-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ash-dur-fast: 0.18s;
+  --ash-dur: 0.35s;
+  --ash-dur-slow: 0.7s;
   --ash-panel: color-mix(in srgb, var(--lightgray) 72%, transparent);
   --ash-card: color-mix(in srgb, var(--lightgray) 88%, var(--light));
+  /* Полностью непрозрачная подложка кнопок: под ними может оказаться
+     текст статьи (фиксированные элементы при скролле) — просвечивать
+     не должно. */
+  --ash-card-solid: color-mix(in srgb, var(--lightgray) 92%, var(--light));
   --ash-ink: var(--darkgray);
   --ash-heading: var(--dark);
   --ash-radius: 14px;
-  --ash-shadow-sm: 0 1px 2px rgba(12, 8, 4, 0.12);
-  --ash-shadow-lg: 0 18px 44px -14px rgba(8, 5, 2, 0.55);
+  /* ── ТЕНИ: КОРОТКИЕ РАДИУСЫ (производительность) ──────────────────────
+     Размытие тени — самая дорогая часть растеризации при прокрутке: чем
+     больше радиус блюра, тем больше пикселей браузер пересчитывает при
+     каждом сдвиге контента. Замер на программном рендере (аппаратное
+     ускорение выключено): полный запрет теней ускорял прокрутку почти
+     вдвое (509мс → 305мс растеризации). Поэтому радиусы укорочены в
+     2–2.5 раза — визуально тень читается так же (она и так мягкая), но
+     стоит втрое дешевле. */
+  --ash-shadow-sm: 0 1px 1px rgba(12, 8, 4, 0.14);
+  --ash-shadow-lg: 0 4px 10px -4px rgba(8, 5, 2, 0.5);
   --ash-orbit: 0.65s;
 }
 
@@ -29,44 +44,124 @@
   --ash-gold: #dcae47;
   --ash-gold-soft: rgba(220, 174, 71, 0.1);
   --ash-gold-line: rgba(220, 174, 71, 0.26);
-  --ash-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --ash-shadow-lg: 0 22px 54px -16px rgba(0, 0, 0, 0.75);
+  --ash-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.55);
+  --ash-shadow-lg: 0 4px 12px -5px rgba(0, 0, 0, 0.7);
+  --ash-card-solid: color-mix(in srgb, var(--lightgray) 94%, var(--light));
 }
 
 /* ─────────────────────────── Фон: глубины мира ──────────────────────── */
 html {
-  scrollbar-gutter: stable;
+  @media all and not ($mobile) {
+    /* Резерв под скроллбар только на десктопе (без прыжков макета).
+       На мобиле gutter ломает расчёт фиксированных элементов (полоса
+       прогресса вылезала на 16px за край после открытия шторки). */
+    scrollbar-gutter: stable;
+  }
 }
 
 body {
   color: var(--ash-ink);
-  background:
-    radial-gradient(1100px 720px at 88% -12%, color-mix(in srgb, var(--ash-violet) 9%, transparent), transparent 62%),
-    radial-gradient(900px 640px at -8% 108%, var(--ash-gold-soft), transparent 58%),
-    var(--light);
-  background-attachment: fixed;
+  background: var(--light);
   transition: background-color 0.5s var(--ash-ease), color 0.5s var(--ash-ease);
   min-height: 100vh;
 }
 
-:root[saved-theme="dark"] body {
-  background:
-    radial-gradient(1200px 760px at 88% -12%, rgba(138, 111, 209, 0.1), transparent 62%),
-    radial-gradient(960px 680px at -8% 112%, rgba(220, 174, 71, 0.07), transparent 58%),
-    radial-gradient(760px 520px at 50% 120%, rgba(60, 40, 90, 0.18), transparent 70%),
-    var(--light);
+/* Плавное затухание радиального градиента: вместо «цвет → transparent»
+   (две точки дают видимые ступени на тёмном фоне) — 7 точек с убывающей
+   альфой того же цвета. $c — любой CSS-цвет (в т.ч. с var()), $n — радиус в %. */
+@function ash-fade($c, $n) {
+  $alphas: 100, 70, 45, 25, 10, 3;
+  $pos: 0, 17, 33, 50, 67, 83;
+  $stops: ();
+  @for $i from 1 through length($alphas) {
+    $a: nth($alphas, $i);
+    $col: if($a == 100, $c, unquote("color-mix(in srgb, #{$c} #{$a}%, transparent)"));
+    $stops: append($stops, unquote("#{$col} #{percentage(nth($pos, $i) * $n / 10000)}"), comma);
+  }
+  @return append($stops, unquote("transparent #{$n}%"), comma);
 }
 
-/* Зерно плёнки поверх всего — тонкая кинематографичная плёнка */
+/* Дизеринг: монохромный шум поверх градиентов ломает бандинг */
+$ash-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.012'/%3E%3C/svg%3E") 0 0 / 160px 160px;
+
+/* Градиенты — отдельным fixed-слоем: растеризуются один раз, а не на каждом кадре
+   скролла (fixed-фон на самом body без GPU перерисовывался целиком). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    $ash-dither,
+    radial-gradient(1100px 720px at 88% -12%, ash-fade(color-mix(in srgb, var(--ash-violet) 9%, transparent), 62)),
+    radial-gradient(900px 640px at -8% 108%, ash-fade(var(--ash-gold-soft), 58));
+}
+
+:root[saved-theme="dark"] body::before {
+  background:
+    $ash-dither,
+    radial-gradient(1200px 760px at 88% -12%, ash-fade(rgba(138, 111, 209, 0.1), 62)),
+    radial-gradient(960px 680px at -8% 112%, ash-fade(rgba(220, 174, 71, 0.07), 58)),
+    radial-gradient(760px 520px at 50% 120%, ash-fade(rgba(60, 40, 90, 0.18), 70));
+}
+
+/* Зерно плёнки поверх всего — тонкая кинематографичная плёнка.
+   БЕЗ mix-blend-mode: смешивание полноэкранного fixed-слоя заставляло
+   браузер перекомпоновывать весь кадр при каждом скролле — главный
+   источник подтормаживаний на слабых GPU. Обычная прозрачность даёт
+   тот же эффект за счёт чуть большей opacity. */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 6;
   pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Без GPU (класс ash-soft ставит скрипт темы, см. scripts/apply-perf-patches.mjs):
+   полноэкранные fixed-слои и граф (WebGL) — самое дорогое для софтверного рендера. */
+html.ash-soft body::before,
+html.ash-soft body::after,
+html.ash-soft .sidebar.right > .graph {
+  display: none;
+}
+
+/* ash-soft: минимум движения, страница видна сразу. Предскрытие reveal
+   снимаем так же, как в prefers-reduced-motion (иначе контент останется
+   opacity:0), анимации выключаем, тяжёлые эффекты — убираем. */
+html.ash-soft {
+  & [data-ash-reveal],
+  &.ash-js article .markdown-rendered > *:not(p:has(img)):not(.ash-map),
+  &.ash-js li.section-li,
+  &.ash-js .backlinks li,
+  &.ash-js li.ash-chronicle-item,
+  &.ash-js .sidebar.right > .toc,
+  &.ash-js .sidebar.right > .backlinks,
+  &.ash-js .sidebar.right > .graph,
+  &.ash-js .sidebar.right > .ash-music,
+  /* те же исключения, что у предскрытия картинок: inline-transform тайлов Leaflet не трогаем */
+  &.ash-js body:not([data-slug="index"]) article .markdown-rendered img:not(.ash-parallax):not(.leaflet-image-layer) {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  & body.ash-hero-title .center h1.article-title,
+  & img.ash-parallax,
+  & .ash-map-marker .ring,
+  & .ash-gate-glow {
+    animation: none !important;
+  }
+  & img.ash-parallax { will-change: auto; }
+  & .ash-gate-glow { opacity: 0.65; }
+  & .ash-gate-p1 { filter: none; }
+  & .ash-gate-phrase { filter: none; transition: opacity 0.4s linear; }
+  & .ash-gate-stage.ash-exit { filter: none; }
+  & .ash-tilt { transform-style: flat; will-change: auto; }
+  & .search-container,
+  & .graph > .global-graph-outer { backdrop-filter: none; }
 }
 
 /* ─────────────────────────── Выделение и скроллбар ──────────────────── */
@@ -124,7 +219,6 @@ h3 { font-size: 1.38rem; font-weight: 600; margin-top: 2rem; }
 h4, h5, h6 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; font-size: 0.95rem; }
 
 /* Золотая насечка перед подзаголовками */
-.markdown-rendered > h2::before,
 .markdown-rendered h2::before {
   content: "";
   display: block;
@@ -134,7 +228,6 @@ h4, h5, h6 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em
   border-radius: 2px;
   background: linear-gradient(90deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 20%, transparent));
 }
-.markdown-rendered > h3::before,
 .markdown-rendered h3::before {
   content: "";
   display: inline-block;
@@ -231,28 +324,25 @@ a {
 }
 .markdown-rendered ul ul > li::before { content: "◇"; font-size: 0.5em; }
 .markdown-rendered ol { counter-reset: ash-li; list-style: none; padding-left: 0.2rem; }
-.markdown-rendered ol > li {
+/* :not(...) — записи хроники и компакт-ленты исключены: у них свои печати,
+   ромбики и геометрия; счётчик списков рисовал «1.» в левом верхнем углу
+   и перекрывал padding (дата ленты наезжала на ромбик) */
+.markdown-rendered ol > li:not(.ash-chronicle-item):not(.ash-timeline-item) {
   counter-increment: ash-li;
   position: relative;
-  padding-left: 1.9rem;
+  padding-left: 1.7rem;
   margin: 0.32rem 0;
   &::before {
-    content: counter(ash-li);
+    /* Простой золотой номер — квадратик-плашка с рамкой убран (выглядел
+       как случайный артефакт, особенно рядом с кнопками) */
+    content: counter(ash-li) ".";
     position: absolute;
     left: 0;
-    top: 0.14em;
-    min-width: 1.35rem;
-    height: 1.35rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--ash-gold-line);
-    border-radius: 6px;
+    top: 0.06em;
     font-family: var(--headerFont);
-    font-size: 0.72rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--ash-gold);
-    background: var(--ash-gold-soft);
   }
 }
 
@@ -350,12 +440,33 @@ code {
 }
 
 /* ── Изображения ── */
+/* ── ТЕНИ НА СКРОЛЛЕ: почему их тут нет ────────────────────────────────
+   Большая размытая тень (44px blur) под КАЖДОЙ картинкой — самая дорогая
+   операция растеризации при прокрутке: браузер обязан перерисовывать
+   тень слоями по мере движения контента. Замер на программном рендере
+   (аппаратное ускорение выключено, как на слабых машинах):
+   растеризация 509мс → 305мс без теней, т.е. больше половины лагов
+   скролла давали именно тени. Плоская рамка + мягкое свечение-градиент
+   выглядят для глаза почти так же, но не стоят ничего. */
 .markdown-rendered img {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  box-sizing: border-box;
   border-radius: var(--ash-radius);
   border: 1px solid var(--ash-gold-line);
-  box-shadow: var(--ash-shadow-lg);
-  max-width: 100%;
+  box-shadow: 0 2px 6px rgba(8, 5, 2, 0.35);
 }
+/* РАЗМЕР ИЗ MARKDOWN УВАЖАЕТСЯ: Obsidian-embed ![[img|300]] даёт атрибут
+   width="300" — раньше CSS-ный width:auto перебивал его и картинка
+   растягивалась на всю ширину. Теперь размеры из атрибутов сохраняются,
+   недостающая сторона тянется по пропорции; без атрибутов — как раньше. */
+.markdown-rendered img:not([width]):not([height]) {
+  width: auto;
+  height: auto;
+}
+.markdown-rendered img[width]:not([height]) { height: auto; }
+.markdown-rendered img[height]:not([width]) { width: auto; }
 .markdown-rendered p > img + em {
   display: block;
   text-align: center;
@@ -364,27 +475,79 @@ code {
   margin-top: 0.4rem;
 }
 
+/* ── Автоматическое появление изображений ──
+   html.ash-js ставится скриптом темы в <head> ДО парсинга body, поэтому
+   скрытое состояние картинок применяется к самой первой отрисовке.
+   Раньше картинки успевали отрисоваться видимыми до скрывающего класса,
+   и transition появления никогда не проигрывался. Дальше скрипт вешает
+   .ash-img-in при попадании в экран — и переход 0 → 1 реально виден.
+   Без JS ничего не скрывается; hero на главной исключён (свой параллакс). */
+html.ash-js body:not([data-slug="index"]) article .markdown-rendered img:not(.ash-parallax):not(.leaflet-image-layer) {
+  opacity: 0;
+  transform: translateY(12px) scale(1.02);
+  transition: opacity 0.75s var(--ash-ease), transform 0.75s var(--ash-ease);
+  /* will-change не ставим: появление одноразовое, а каждый will-change
+     резервирует GPU-память под отдельный слой на всё время жизни страницы */
+}
+html.ash-js body:not([data-slug="index"]) article .markdown-rendered img.ash-img-in:not(.leaflet-image-layer) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Плашка для сломанных изображений (файл удалён/не скопирован) —
+   вместо крошечной «точки» показываем понятную заглушку с именем файла */
+.ash-img-broken {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 104px;
+  margin: 1.1rem 0;
+  padding: 1rem 1.4rem;
+  border: 1px dashed color-mix(in srgb, var(--ash-gold) 45%, transparent);
+  border-radius: var(--ash-radius);
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ash-gold) 3%, transparent) 0 10px, transparent 10px 20px),
+    var(--ash-card);
+  text-align: center;
+}
+.ash-img-broken-mark {
+  font-size: 1.05rem;
+  color: var(--ash-gold);
+  line-height: 1;
+}
+.ash-img-broken-text {
+  font-family: var(--headerFont);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+.ash-img-broken-name {
+  font-family: var(--codeFont);
+  font-size: 0.72rem;
+  color: var(--secondary);
+  word-break: break-all;
+}
+
 /* ─────────────────────────── Каркас страницы ───────────────────────── */
 .page {
   max-width: calc(#{map.get($breakpoints, desktop)} + 420px);
 }
 
-/* Центральная колонка поверх фона (для слоя искр) */
-#quartz-body > * {
-  position: relative;
-  z-index: 1;
+/* Левая колонка выше контента: выдвижная шторка проводника (position: absolute,
+   z-index: 100 внутри сайдбара) и поисковый оверлей должны быть поверх статей */
+#quartz-body > .sidebar.left {
+  z-index: 10;
 }
 
-/* ── Левая колонка (навигация) ── */
+/* ── Левая колонка (навигация) — без фоновой плашки, лёгкий воздух ── */
 .sidebar.left {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--lightgray) 42%, transparent), transparent 90%);
-  border-right: 1px solid color-mix(in srgb, var(--ash-gold) 12%, transparent);
+  background: transparent;
+  border-right: none;
   transition: background 0.4s var(--ash-ease), box-shadow 0.4s var(--ash-ease);
-}
-html.ash-scrolled .sidebar.left {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--lightgray) 66%, var(--light) 8%), color-mix(in srgb, var(--lightgray) 30%, transparent) 85%);
-  box-shadow: 14px 0 44px -22px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
 }
 
 /* Логотип кампании */
@@ -411,6 +574,84 @@ h2.page-title::after {
   background: linear-gradient(90deg, var(--ash-gold), transparent);
 }
 
+/* ── Тулбар (десктоп): все кнопки в одну линию ──
+   Врапперы плагинов имеют inline align-self:center и разную высоту, из-за
+   чего кнопки темы/чтения сидели на 4px выше поиска. Растягиваем врапперы,
+   центрируем контент, кнопкам задаём 34×34 — иконки 20px помещаются
+   внутри (раньше вылезали за края кнопки 20px с рамкой 1px). */
+.sidebar.left .flex-component {
+  align-items: center;
+  height: 40px;
+}
+.sidebar.left .flex-component > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch !important;
+}
+.search {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+.darkmode, .readermode {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  box-sizing: border-box;
+}
+/* Поиск — пилюля на всё свободное место между краем колонки и кнопками
+   темы/чтения; текст+иконка строго по центру (у плагина svg с margin
+   0 0.5rem и padding-right:16px — контент уезжал вправо) */
+.sidebar.left .flex-component {
+  width: 100%;
+}
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.search-button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px !important;
+  justify-content: center;
+  box-sizing: border-box;
+}
+/* Иконка закреплена у левого края, текст центрируется относительно кнопки */
+.search-button svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 !important;
+  width: 20px;
+  height: 20px;
+}
+/* Поисковая иконка — stroke-иконка: красим в золото, как fill у соседей */
+.search-button svg .search-path,
+.search-button svg path {
+  stroke: var(--ash-gold);
+  transition: stroke 0.3s var(--ash-ease);
+}
+.search-button:hover svg .search-path,
+.search-button:hover svg path {
+  stroke: var(--dark);
+}
+.search-button p {
+  margin: 0 !important;
+}
+/* Иконки строго по центру: у плагина svg absolute без left — при кнопке 34px
+   они оставались у левого края. Перекрываем позиционирование полностью. */
+.darkmode svg, .readermode svg {
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
 /* Кнопки панели: поиск / тема / режим чтения */
 .darkmode, .readermode, .search-button {
   border: 1px solid var(--ash-gold-line) !important;
@@ -426,64 +667,428 @@ h2.page-title::after {
     svg { fill: var(--dark); }
   }
   svg { fill: var(--ash-gold); transition: fill 0.3s; }
+  &:active { transform: scale(0.97); }
+}
+/* Поиск — фон как у панели проводника (стеклянный градиент), как просили */
+.search-button {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%) !important;
+}
+/* ── НЕПРОЗРАЧНЫЕ КНОПКИ ──────────────────────────────────────────────────
+   Жалоба: «какие-то кнопки прозрачные, когда под ними текст, другие
+   цельные — сделай всем цельный фон». Полупрозрачные градиенты и
+   color-mix'ы просвечивали контентом статьи (особенно при скролле под
+   фиксированными элементами). Даём всем интерактивным кнопкам темы
+   НЕПРОЗРАЧНУЮ карточную подложку — она читается на любом фоне, а
+   стеклянность остаётся только у крупных панелей. */
+/* Кнопки тулбара — ЦЕЛЬНЫЙ фон (без просвечивания текста под ними).
+   Плеер (.ash-music и его кнопки) сюда НЕ входит: у него собственная
+   стеклянная группа с градиентом — её не трогаем, чтобы не потерять
+   вид «капсулы». */
+.search-button,
+.darkmode,
+.readermode,
+.ash-top,
+.explorer .mobile-explorer {
+  background-color: var(--ash-card-solid, var(--light)) !important;
+}
+/* ПК: поиск и медиа-кнопки были СВЕТЛЕЕ соседей (у поиска сверху лежал
+   светлый блик, у плеера — свой градиент). Приводим к тому же ровному
+   тону, что у кнопок темы/чтения — БЕЗ бликов и стекла: пользователь
+   попросил не делать «frutiger aero», только одинаковый цвет. */
+.search-button,
+.ash-music,
+.ash-music button {
+  background-color: var(--ash-card-solid, var(--light)) !important;
+  background-image: none !important;
+}
+/* ВАЖНО: кнопку-заголовок проводника (.desktop-explorer) сюда НЕ включать.
+   На десктопе это полоса во всю ширину карточки — сплошной фон читался
+   как «выделенная строка ПРОВОДНИК» поверх фона панели. Она прозрачная. */
+/* Блик поверх подложки — ОДИН мягкий слой, как было изначально.
+   Многослойный «стеклянный» вариант (верхний блик + затемнение) убран:
+   выглядел как frutiger aero, а нужен был просто ровный тон. */
+.search-button {
+  background-image: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 58%) !important;
 }
 .ash-mag { transition: none !important; transform: translate(var(--mx, 0px), var(--my, 0px)); }
 
-/* ── Проводник ── */
+/* ─────────────────────────── Проводник (как в Obsidian) ─────────────────── */
+/* Карточка-панель: обнимает содержимое по размеру, деликатная, стеклянная */
 .explorer {
-  & .folder-title, & .nav-file-title {
-    font-family: var(--bodyFont);
-    font-size: 0.92rem;
-  }
-  & .folder-title { color: var(--ash-heading); font-weight: 600; letter-spacing: 0.02em; }
-  & .nav-file-title-content {
-    transition: color 0.2s, padding-left 0.3s var(--ash-ease);
-  }
-  & .nav-file-title:hover .nav-file-title-content { padding-left: 0.35rem; color: var(--secondary); }
-  & .tree-item-children {
-    border-left: 1px solid color-mix(in srgb, var(--ash-gold) 22%, transparent);
-    margin-left: 0.42rem;
-    padding-left: 0.6rem;
-  }
-  & .folder-icon { color: var(--ash-gold); opacity: 0.75; }
-  & .nav-file-title.active {
-    background: var(--ash-gold-soft);
-    border-left: 2px solid var(--ash-gold);
-    border-radius: 0 8px 8px 0;
-    font-weight: 600;
+  @media all and not ($mobile) {
+    margin-top: 0.7rem;
+    padding: 0.95rem 1rem 1.05rem;
+    border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+    border-radius: 16px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
+    box-shadow: var(--ash-shadow-sm);
+    /* backdrop-filter убран: панель стоит над ровным фоном, блюрить нечего,
+       а blur держал GPU занятым при каждом скролле */
+    /* max-height в transition — для аккордеона: JS ставит инлайн-кеп и
+       анимирует его синхронно с контентом (фон едет вместе с содержимым) */
+    transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease), max-height 0.5s var(--ash-ease);
+    &:hover {
+      border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+    }
   }
 }
 
-/* ── Свежие записи ── */
-.recent-notes {
-  & h3 { font-family: var(--headerFont); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.82rem; color: var(--ash-gold); }
-  & ul.recent-ul {
-    margin: 0.4rem 0 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-    list-style: none;
+/* Заголовок «Проводник» с золотой насечкой */
+button.desktop-explorer {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  & h2 {
+    font-family: var(--headerFont);
+    font-size: 0.82rem !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ash-gold);
+    margin: 0;
+    transition: color 0.25s var(--ash-ease);
   }
-  & .desc a { font-weight: 600; }
-  & .meta { margin: 0; }
-  & .tags { padding: 0; }
-  & .tags .tag-link { font-size: 0.7rem !important; padding: 0.05rem 0.5rem !important; }
+  & .fold { color: var(--ash-gold); opacity: 0.75; }
+  &:hover h2 { color: var(--secondary); }
+}
+.explorer.collapsed .fold { transform: rotateZ(-90deg); }
+/* Стрелка сворачивания проводника — единый вид с оглавлением/ссылками.
+   У проводника viewBox «5 8 14 8» (14 юнитов), у остальных «0 0 24 24»:
+   глиф у проводника занимал 11.1px из 13 (у остальных 6.5px) и выглядел
+   заметно крупнее. Масштабируем сам polyline на 6.5/11.1 ≈ 0.583 — геометрия
+   и толщина штриха становятся идентичными стрелкам оглавления/ссылок. */
+.explorer button.desktop-explorer .fold {
+  width: 13px;
+  height: 13px;
+}
+.explorer button.desktop-explorer .fold polyline {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.583);
+}
+
+/* Папки: строка-кнопка с золотым шевроном */
+.folder-container {
+  border-radius: 8px;
+  padding: 0.2rem 0.5rem 0.2rem 0.1rem;
+  transition: background 0.25s var(--ash-ease);
+  &:hover { background: var(--ash-gold-soft); }
+  & .folder-title {
+    font-family: var(--headerFont);
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em;
+    color: var(--ash-heading) !important;
+    transition: color 0.25s var(--ash-ease);
+  }
+  &:hover .folder-title { color: var(--secondary) !important; }
+  & .folder-icon {
+    color: var(--ash-gold);
+    margin-right: 7px;
+    transition: transform 0.4s var(--ash-spring), color 0.25s;
+    /* Тот же масштаб глифа, что и у стрелок оглавления/ссылок
+       (viewBox «5 8 14 8» → ×0.583 = пропорции viewBox 24) */
+    polyline {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.583);
+    }
+  }
+}
+/* Раскрытые папки подсвечены золотом */
+li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--ash-gold) !important; }
+
+/* Анимация раскрытия/сворачивания (плавнее и мягче базовой) */
+.explorer .explorer-content .folder-outer {
+  transition-property: grid-template-rows, visibility;
+  transition-duration: 0.45s;
+  transition-timing-function: var(--ash-ease);
+  & > ul {
+    overflow: hidden;
+    margin-left: 9px;
+    padding-left: 0.7rem;
+    border-left: 1px solid color-mix(in srgb, var(--ash-gold) 24%, transparent);
+  }
+}
+
+/* Файлы: строка-ссылка */
+.explorer-content ul li > a.nav-file-title {
+  display: block;
+  font-family: var(--bodyFont);
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--darkgray);
+  opacity: 0.82;
+  line-height: 1.5;
+  border-radius: 8px;
+  padding: 0.14rem 0.8rem 0.14rem 0.55rem;
+  margin: 0.05rem 0;
+  transition: background 0.25s var(--ash-ease), color 0.2s, padding 0.3s var(--ash-ease), opacity 0.2s;
+  &:hover {
+    background: var(--ash-gold-soft);
+    color: var(--dark);
+    opacity: 1;
+    padding-left: 0.8rem;
+    padding-right: 0.55rem;
+  }
+  &.active, &.is-active {
+    background: linear-gradient(90deg, var(--ash-gold-soft), transparent 80%);
+    border-left: 2px solid var(--ash-gold);
+    border-radius: 0 8px 8px 0;
+    padding-left: 0.65rem;
+    padding-right: calc(0.7rem - 2px);
+    color: var(--secondary);
+    font-weight: 600;
+    opacity: 1;
+  }
+}
+
+/* ── Появление проводника: панель + каскад дерева ──
+   Включается классом ash-tree-initial ТОЛЬКО при первой сборке дерева
+   на странице (скрипт темы добавляет его один раз и снимает через 1.8 с).
+   При SPA-переходах класс отсутствует → анимация не проигрывается заново. */
+.explorer.ash-tree-initial {
+  animation: ash-explorer-in 0.7s var(--ash-ease) both;
+}
+.explorer.ash-tree-initial .explorer-ul > li:not(.overflow-end) {
+  animation: ash-tree-in 0.45s var(--ash-ease) both;
+}
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(2) { animation-delay: 0.04s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(3) { animation-delay: 0.08s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(4) { animation-delay: 0.12s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(5) { animation-delay: 0.16s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(6) { animation-delay: 0.2s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(7) { animation-delay: 0.24s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(8) { animation-delay: 0.28s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(9) { animation-delay: 0.32s; }
+.explorer.ash-tree-initial .explorer-ul > li:nth-child(10) { animation-delay: 0.36s; }
+@keyframes ash-explorer-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ash-tree-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer.ash-tree-initial,
+  .explorer.ash-tree-initial .explorer-ul > li:not(.overflow-end) {
+    animation: none;
+  }
+  .graph > .global-graph-outer.active,
+  .graph > .global-graph-outer.active > .global-graph-container,
+  .graph > .global-graph-outer.active .global-graph-container canvas,
+  .sidebar.right .graph .graph-container canvas {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* ── Граф ── */
 .graph {
+  /* Подпись «Вид графа» не показываем нигде — только сама карточка */
+  & > h3 { display: none; }
   & .graph-outer {
-    background: var(--ash-card);
-    border: 1px solid var(--ash-gold-line);
-    border-radius: var(--ash-radius);
+    /* У плагина margin: 0.5em 0 — он сбивал выравнивание верхней грани
+       карточки с заголовком сайта */
+    margin: 0;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
+    border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+    border-radius: 16px;
     box-shadow: var(--ash-shadow-sm);
+    /* подсветка границы как у проводника */
+    transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+    &:hover {
+      border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+    }
   }
   & .global-graph-icon, & .graph-icon { color: var(--ash-gold); }
 }
 
+/* ── Граф: фон карточки рендерится сразу, узлы — через 0.3с ────────────
+   Канвас Pixi появляется в DOM мгновенно, но первые кадры d3-симуляция
+   ещё укладывает узлы — визуально граф «дёргается». Прячем канвас на
+   0.3с (к этому моменту позиции уже финальны) и плавно проявляем фейдом:
+   карточка видна сразу, граф «дорисовывается» без рывков. */
+.sidebar.right .graph .graph-container canvas {
+  opacity: 0;
+  animation: ash-graph-canvas-late 0.8s var(--ash-ease) 0.3s forwards;
+}
+@keyframes ash-graph-canvas-late {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Граф: карточка-подсказка по клику на узел ──────────────────────────
+   Клик по точке НЕ открывает статью (иначе нельзя было таскать узлы):
+   появляется карточка с названием и кнопкой «Открыть». Позиция задаётся
+   инлайново из JS рядом с курсором. */
+.ash-graph-tip {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(86vw, 360px);
+  min-width: 0;
+  padding: 0.55rem 0.6rem 0.55rem 0.85rem;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: 12px;
+  background: var(--light);
+  box-shadow: var(--ash-shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.22s var(--ash-ease), transform 0.22s var(--ash-ease), visibility 0s linear 0.22s;
+  pointer-events: none;
+  &.ash-show {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.22s var(--ash-ease), transform 0.22s var(--ash-ease), visibility 0s;
+    pointer-events: auto;
+  }
+  & .ash-graph-tip-name {
+    font-family: var(--headerFont);
+    font-size: 0.86rem;
+    line-height: 1.25;
+    color: var(--dark);
+    /* название НЕ рвём: иначе в карточке висят переносы
+       («...локации» / «докация»). Держим одной строкой с многоточием —
+       полное имя и так видно на странице, куда ведёт кнопка. */
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .ash-graph-tip-open {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    align-self: center;
+    font-family: var(--headerFont);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--dark);
+    background: var(--ash-gold);
+    border-radius: 999px;
+    padding: 0.34rem 0.8rem;
+    background-image: none !important;
+    cursor: pointer;
+    transition: filter 0.2s var(--ash-ease);
+    &:hover { filter: brightness(1.1); color: var(--dark); }
+  }
+  & .ash-graph-tip-close {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--gray);
+    cursor: pointer;
+    border-radius: 50%;
+    transition: color 0.2s var(--ash-ease);
+    &:hover { color: var(--ash-gold); }
+    & svg { width: 12px; height: 12px; display: block; }
+  }
+}
+@media all and ($mobile) {
+  /* на телефоне карточка шире и кнопка крупнее — попадать пальцем */
+  .ash-graph-tip {
+    max-width: calc(100vw - 24px);
+    padding: 0.6rem 0.65rem 0.6rem 0.9rem;
+    & .ash-graph-tip-open { padding: 0.45rem 0.95rem; font-size: 0.8rem; }
+  }
+}
+
+/* ── Граф: плавное раскрытие на весь экран ──
+   Оверлей появляется классом .active (display none→inline-block) — сам по
+   себе он возникает мгновенно. Оживляем: затемнение проявляется фейдом,
+   полотно графа выплывает из центра с лёгким масштабом, канвас Pixi
+   (рендерится внутри с задержкой) дорисовывается фейдом. */
+@keyframes ash-graph-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ash-graph-zoom {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes ash-graph-canvas-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.graph > .global-graph-outer.active {
+  animation: ash-graph-fade 0.45s var(--ash-ease);
+}
+.graph > .global-graph-outer.active > .global-graph-container {
+  animation: ash-graph-zoom 0.55s var(--ash-ease);
+}
+.graph > .global-graph-outer.active .global-graph-container canvas {
+  animation: ash-graph-canvas-in 0.7s var(--ash-ease);
+}
+
 /* ── Оглавление ── */
 .toc {
+  /* Панель в том же стиле, что и проводник */
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
+  box-shadow: var(--ash-shadow-sm);
+  /* для аккордеона: JS анимирует инлайн-кеп max-height синхронно с контентом;
+     border-color — подсветка границы как у проводника */
+  transition: max-height 0.5s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  &:hover {
+    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+  }
+
+  /* Заголовок: у плагина h3 в CSS-слое перебивался нашим глобальным
+     h3 { margin-top: 2rem } — стрелка сворачивания оказывалась выше текста */
+  & .toc-header h3 {
+    margin: 0;
+    font-family: var(--headerFont);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--ash-gold);
+    line-height: 1.4;
+  }
+  & .toc-header {
+    align-items: center;
+  }
+  & .toc-header .fold {
+    width: 13px;
+    height: 13px;
+    margin: 0 0 0 0.45rem;
+    color: var(--ash-gold);
+    transition: transform 0.35s var(--ash-ease);
+  }
+  & .toc-header.collapsed .fold {
+    transform: rotateZ(-90deg);
+  }
+  /* Плавное сворачивание списка (аккордеон, max-height задаёт JS) */
+  & .toc-content {
+    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease);
+  }
+  &:has(button.toc-header.collapsed) .toc-content {
+    opacity: 0;
+    overflow: hidden;
+  }
+  /* Свёрнутая панель — естественной высоты (шапка+отступы). Плагинное
+     правило flex: 0 1 1.4rem дожимало панель ниже естественного размера —
+     из-за этого фон в конце анимации дёргался на ~12px. */
+  &:has(button.toc-header.collapsed) {
+    flex: 0 0 auto !important;
+  }
   & .overflow::after { background: linear-gradient(180deg, transparent, var(--lightgray)); }
   & a { font-weight: 400; font-size: 0.9rem; color: var(--gray); transition: color 0.2s, padding-left 0.25s var(--ash-ease); }
   & a:hover { color: var(--secondary); padding-left: 0.25rem; }
@@ -493,16 +1098,91 @@ h2.page-title::after {
 
 /* ── Обратные ссылки ── */
 .backlinks {
-  & h3 { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.82rem; color: var(--ash-gold); }
+  /* Панель в том же стиле, что и проводник/оглавление */
+  padding: 0.85rem 1rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border-radius: 16px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
+  box-shadow: var(--ash-shadow-sm);
+  /* подсветка границы как у проводника (max-height анимации добавляется
+     в десктопном блоке аккордеона) */
+  transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  &:hover {
+    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+  }
+
+  & h3 {
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.82rem;
+    color: var(--ash-gold);
+  }
+  /* Заголовок-кнопка со стрелкой сворачивания (структура как у оглавления) */
+  & .bl-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    color: var(--dark);
+    text-align: left;
+  }
+  /* Глобальный h3 даёт margin-bottom 16px — стрелка уезжала вниз */
+  & .bl-header h3 {
+    margin: 0 !important;
+  }
+  & .bl-header .fold {
+    width: 13px;
+    height: 13px;
+    margin: 0 0 0 0.45rem;
+    color: var(--ash-gold);
+    transition: transform 0.35s var(--ash-ease);
+  }
+  &.collapsed .bl-header .fold {
+    transform: rotateZ(-90deg);
+  }
+  /* Плавное сворачивание списка ссылок (аккордеон, max-height задаёт JS);
+     padding-top в переходах — при сворачивании запас сверху убирается
+     классом, без скачка в 5px */
+  & ul.overflow {
+    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease), padding-top 0.4s var(--ash-ease);
+  }
+  &.collapsed ul.overflow {
+    opacity: 0;
+    overflow: hidden;
+    padding-top: 0;
+  }
+  /* Зазор между карточками: при hover карточка приподнимается и
+     налезала на соседнюю; 3px достаточно, чтобы не соприкасались */
+  & li {
+    margin-bottom: 3px;
+  }
+  /* Запас сверху: при hover карточка приподнимается (translateY(-2px)), а
+     ul.overflow (overflow-y: auto) обрезал верхнюю кромку на те же 2px */
+  & ul.overflow {
+    padding-top: 5px;
+  }
   & li > a {
     display: block;
-    padding: 0.5rem 0.75rem;
+    padding: 0.55rem 0.75rem;
     border: 1px solid color-mix(in srgb, var(--ash-gold) 16%, transparent);
     border-radius: 10px;
     background: var(--ash-card);
     font-weight: 500;
-    transition: border-color 0.3s var(--ash-ease), transform 0.3s var(--ash-ease);
-    &:hover { border-color: var(--ash-gold-line); transform: translateX(4px); }
+    line-height: 1.4;
+    /* Подъём вверх вместо сдвига вправо: ul.overflow (overflow-y: auto)
+       обрезал правую кромку карточки при translateX. Все эффекты hover —
+       внутри карточки, чтобы ничего не вылезало за края. */
+    transition: border-color 0.3s var(--ash-ease), transform 0.3s var(--ash-ease), background 0.3s var(--ash-ease);
+    &:hover {
+      border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
+      background: linear-gradient(90deg, var(--ash-gold-soft), transparent 72%), var(--ash-card);
+      transform: translateY(-2px);
+    }
   }
 }
 
@@ -542,7 +1222,7 @@ h2.page-title::after {
     background: var(--ash-card) !important;
     color: var(--secondary) !important;
     background-image: none !important;
-    transition: all 0.3s var(--ash-ease) !important;
+    transition: background-color var(--ash-dur) var(--ash-ease), border-color var(--ash-dur) var(--ash-ease), color var(--ash-dur) var(--ash-ease), transform var(--ash-dur) var(--ash-ease), box-shadow var(--ash-dur) var(--ash-ease) !important;
     &:hover {
       background: var(--ash-gold-soft) !important;
       border-color: var(--ash-gold) !important;
@@ -665,7 +1345,7 @@ h2.page-title::after {
     color-mix(in srgb, var(--lightgray) 70%, var(--light));
   border: 1px solid color-mix(in srgb, var(--ash-gold) 45%, transparent);
   border-radius: 16px;
-  box-shadow: var(--ash-shadow-lg);
+  box-shadow: 0 1px 3px rgba(8, 5, 2, 0.3);
   padding: 0;
   & > .callout-title {
     background: linear-gradient(180deg, var(--ash-gold-soft), transparent);
@@ -682,19 +1362,34 @@ h2.page-title::after {
   }
 }
 
-/* ЛОР — вставка летописца */
-.markdown-rendered .callout[data-callout="lore"] {
+/* ЛОР — вставка летописца. Вид как у остальных каллоутов (та же рамка,
+   фон-карточка, скругление), но с пергаментно-бежевым оттенком и курсивным
+   центрированным текстом. Иконка — ВЕКТОРНЫЙ СВИТОК (mask на .callout-icon):
+   Quartz не знает тип «lore» и рисовал пустую иконку (а Obsidian —
+   карандаш-fallback), поэтому рисуем свиток сами. */
+/* :root в селекторе — специфичность (0,4,0), как у тёмного глобального
+   правила каллоутов: бежевый пергаментный фон остаётся и в тёмной теме */
+:root .markdown-rendered .callout[data-callout="lore"] {
   --callout-color: var(--ash-gold);
-  border: 1px dashed var(--ash-gold-line);
-  border-radius: 4px;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--callout-color) 34%, transparent);
+  border-radius: var(--ash-radius);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--callout-color) 9%, transparent), transparent 55%),
+    linear-gradient(180deg, color-mix(in srgb, #d9c9a8 22%, transparent), color-mix(in srgb, #d9c9a8 8%, transparent)),
+    var(--ash-card);
+  box-shadow: var(--ash-shadow-sm);
   & > .callout-title {
-    justify-content: center;
+    justify-content: flex-start;
     text-transform: none;
     font-style: italic;
     font-size: 0.9rem;
-    color: var(--ash-gold);
+    color: var(--callout-color);
+  }
+  & .callout-icon {
+    /* свиток (lucide scroll) вместо стандартной иконки */
+    background-color: var(--callout-color);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 17V5a2 2 0 0 0-2-2H4'/%3E%3Cpath d='M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 17V5a2 2 0 0 0-2-2H4'/%3E%3Cpath d='M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
   }
   & .callout-content, & p {
     font-family: var(--headerFont);
@@ -739,6 +1434,21 @@ h2.page-title::after {
 .markdown-rendered .callout[data-callout="loot"] {
   --callout-color: #d8a83e;
   & > .callout-title .callout-title-inner::before { content: "◈  "; }
+}
+
+/* ЗАПИСЬ ЛЕТОПИСИ — ручная запись в файле Летопись.md. На странице летописи
+   JS переносит её в ленту зигзага в том порядке, в каком блоки стоят в
+   файле (формат: > [!entry] 21 вересня 998 · Название). В Obsidian/на других
+   страницах выглядит как обычный золотой каллоут. */
+.markdown-rendered .callout[data-callout="entry"] {
+  --callout-color: var(--ash-gold);
+}
+
+/* СТАТИСТИКА ЛЕТОПИСИ — блок «записей/героев/последняя запись» в файле.
+   Три строки «значение | подпись», править можно прямо в тексте; JS
+   превращает его в карточки статистики над лентой. */
+.markdown-rendered .callout[data-callout="stats"] {
+  --callout-color: var(--ash-gold);
 }
 
 /* ─────────────────────────── Листинги (папки/теги) ─────────────────── */
@@ -807,6 +1517,13 @@ li.section-li, .recent-notes li.recent-li {
   }
 }
 
+/* Компактные карточки (обратные ссылки): блик локальный, по размеру карточки.
+   Раньше glare висел на li-обёртке (без скругления, шире карточки) и заливал
+   всё поле; теперь tilt на самом <a> — блик обрезается по его скруглению. */
+.backlinks a.ash-tilt::after {
+  background: radial-gradient(150px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--secondary) 13%, transparent), transparent 62%);
+}
+
 /* ─────────────────────────── Поиск ─────────────────────────────────── */
 .search {
   & .search-button svg { color: var(--ash-gold); }
@@ -818,7 +1535,7 @@ li.section-li, .recent-notes li.recent-li {
     background: var(--ash-card);
     border: 1px solid var(--ash-gold-line);
     border-radius: 16px;
-    box-shadow: var(--ash-shadow-lg);
+    box-shadow: 0 4px 14px rgba(8, 5, 2, 0.45);
   }
   & .search-bar {
     background: transparent;
@@ -844,6 +1561,44 @@ li.section-li, .recent-notes li.recent-li {
   box-shadow: var(--ash-shadow-lg) !important;
   & > .popover-inner { background: transparent; }
   & h3 { font-family: var(--headerFont); color: var(--ash-heading); }
+  /* Поповер показывает СОДЕРЖИМОЕ связанной страницы целиком, включая её
+     h1.article-title — на неё накладывались глобальные правила заголовка
+     (2.6rem + золотая линия), а на главной ещё и гигантский размер
+     индекс-страницы с градиентом и шиммером (65px!). Сбрасываем к
+     скромному виду всплывающей карточки. */
+  & h1.article-title {
+    font-family: var(--headerFont);
+    font-size: 1.06rem !important;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    margin: 0 0 0.45rem !important;
+    padding-bottom: 0 !important;
+    position: static;
+    color: var(--ash-heading) !important;
+    background: none !important;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    animation: none !important;
+    &::after { display: none; }
+  }
+}
+
+/* Внутри поповера раскрытие контента отключено: структурное предскрытие
+   темы (html.ash-js article .markdown-rendered > *) зацепило бы и
+   скопированный контент поповера — он стоял бы прозрачным со сдвигом. */
+html.ash-js .popover article .markdown-rendered > *,
+html.ash-js .popover li.section-li,
+html.ash-js .popover .backlinks li,
+html.ash-js .popover li.ash-chronicle-item {
+  opacity: 1 !important;
+  transform: none !important;
+}
+html.ash-js .popover article img {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
 }
 
 /* ─────────────────────────── Шапка/футер ───────────────────────────── */
@@ -854,7 +1609,9 @@ footer {
   padding: 2.2rem 0 2.6rem;
   text-align: center;
   border-top: 1px solid var(--ash-gold-line);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--lightgray) 34%, transparent));
+  /* Фон убран по просьбе: подвал должен лежать на общем фоне страницы,
+     без своей плашки/градиента */
+  background: none;
   & ul {
     list-style: none;
     display: flex;
@@ -876,6 +1633,14 @@ footer {
     }
   }
   & p { color: var(--gray); font-size: 0.85rem; }
+  /* вторая строка футера — подпись кампании (компонент eldoria-footer) */
+  & p.eldoria-footer-sub {
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
   &::before {
     content: "❖";
     display: block;
@@ -911,34 +1676,77 @@ footer {
 }
 
 /* ─────────────────────────── Главная (index) ───────────────────────── */
-/* Широкая сцена без правой колонки */
+/* Широкая сцена без правой колонки.
+   ЛОГИКА ЗАГОЛОВКОВ: на обычных страницах действует базовое правило
+   h1.article-title (2.6rem, слева, с золотой линией). Большой заголовок
+   включается ПАРАМЕТРОМ hero-title: true в свойствах markdown-файла
+   (см. правило body.ash-hero-title ниже). ВАЖНО: селектор привязан
+   к .center — поповеры (которые показывают h1 других заметок) живут вне
+   .center и не наследуют гигантский размер. */
+
+/* Гигантский центрированный заголовок с золотым градиентом и шиммером */
+@mixin ash-hero-title {
+  font-family: var(--titleFont);
+  font-size: clamp(2.5rem, 6vw, 4.1rem);
+  text-align: center;
+  letter-spacing: 0.04em;
+  background: linear-gradient(105deg, var(--ash-gold) 15%, color-mix(in srgb, var(--ash-gold) 62%, var(--dark)) 48%, var(--ash-gold) 85%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* ── ШИММЕР ЗАГОЛОВКА: только когда пользователь активно читает ──────
+     Бесконечная анимация background-position у ГИГАНТСКОГО заголовка
+     заставляет браузер перерисовывать текстовый слой 60 раз в секунду
+     ВСЕГДА. Без аппаратного ускорения это главный источник постоянной
+     нагрузки в простое (замер: 300 кадров композита за 5 секунд без
+     единого действия пользователя, только на странице с hero-заголовком).
+     Решение: анимация включается классом html.ash-shimmer, который JS
+     вешает на время первых секунд после загрузки и на время скролла.
+     В покое слой статичен — ноль работы GPU. */
+  animation: ash-title-shimmer 9s linear infinite;
+  animation-play-state: paused;
+  &::after {
+    content: "";
+    /* Базовое правило h1.article-title::after — absolute left:0 (линия
+       прижималась к левому краю). Возвращаем в поток и центрируем. */
+    position: static;
+    display: block;
+    width: 260px;
+    height: 3px;
+    margin: 1rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--ash-gold) 18%, var(--ash-gold) 82%, transparent);
+  }
+}
+
 body[data-slug="index"] {
-  & .right.sidebar { display: none; }
+  /* Правая колонка на титульной БЫЛА скрыта целиком — вместе с ней
+     пропадал плеер. Теперь колонка живёт, но на титульной из неё
+     показываем ТОЛЬКО плеер: граф, оглавление и обратные ссылки тут
+     не нужны (они дублируют ленту и ломают воздух титульного листа). */
+  & .right.sidebar > :not(.ash-music) { display: none !important; }
   & .note-properties, & .content-meta, & .tag-list, & .breadcrumb-container { display: none; }
   & .center {
     max-width: 1080px;
     margin: 0 auto;
   }
-  & h1.article-title {
-    font-family: var(--titleFont);
-    font-size: clamp(2.5rem, 6vw, 4.1rem);
-    text-align: center;
-    letter-spacing: 0.04em;
-    background: linear-gradient(105deg, var(--ash-gold) 15%, color-mix(in srgb, var(--ash-gold) 62%, var(--dark)) 48%, var(--ash-gold) 85%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: ash-title-shimmer 9s linear infinite;
-    &::after {
-      content: "";
-      display: block;
-      width: 130px;
-      height: 3px;
-      margin: 1rem auto 0;
-      background: linear-gradient(90deg, transparent, var(--ash-gold), transparent);
-    }
-  }
+}
+
+/* Большой заголовок включается ПАРАМЕТРОМ hero-title: true в свойствах
+   markdown-файла (frontmatter): SSR кладёт data-hero-title на .ash-fx,
+   клиентский JS вешает класс body.ash-hero-title. Никаких привязок к slug
+   страницы — просто добавь параметр в нужный файл (index.md и Летопись.md
+   уже настроены). Селектор через .center: поповеры ссылок (вне .center)
+   не задеваются. */
+body.ash-hero-title .center h1.article-title {
+  @include ash-hero-title;
+}
+/* Шиммер «просыпается» только пока страница активна: класс вешает JS
+   (ashInitTitleShimmer) при загрузке/навигации/скролле и снимает его
+   через пару секунд покоя. В остальное время заголовок статичен —
+   никакой постоянной перерисовки. */
+html.ash-shimmer body.ash-hero-title .center h1.article-title {
+  animation-play-state: running;
 }
 @keyframes ash-title-shimmer {
   0%, 100% { background-position: 0% 0; }
@@ -950,7 +1758,7 @@ body[data-slug="index"] {
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid var(--ash-gold-line);
-  box-shadow: var(--ash-shadow-lg);
+  box-shadow: 0 2px 8px rgba(8, 5, 2, 0.4);
   margin: 0 0 2rem;
 }
 img.ash-parallax {
@@ -963,7 +1771,7 @@ img.ash-parallax {
   box-shadow: none !important;
   transform: scale(1.05);
   will-change: transform;
-  animation: ash-hero-in 1.1s var(--ash-ease) both;
+  animation: ash-hero-in 1.1s var(--ash-ease) backwards;
 }
 @keyframes ash-hero-in {
   from { opacity: 0; transform: scale(1.12); }
@@ -972,16 +1780,16 @@ img.ash-parallax {
 
 /* ─────────────────────────── Переходы страниц ──────────────────────── */
 ::view-transition-old(root) {
-  animation: ash-vt-out 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: ash-vt-out 0.45s ease both;
 }
 ::view-transition-new(root) {
-  animation: ash-vt-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ash-vt-in 0.7s var(--ash-ease) both;
 }
 @keyframes ash-vt-out {
-  to { opacity: 0; transform: scale(0.985) translateY(-10px); filter: blur(6px); }
+  to { opacity: 0; }
 }
 @keyframes ash-vt-in {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(14px); }
 }
 
 /* Прогресс-бар SPA-навигации — золотая нить */
@@ -992,19 +1800,970 @@ img.ash-parallax {
   z-index: 300;
 }
 
+/* ─────────────────────────── Интерактивная карта (Leaflet) ────────────── */
+.ash-map {
+  height: 540px;
+  width: 100%;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: var(--ash-radius);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--lightgray) 55%, var(--light));
+  box-shadow: var(--ash-shadow-lg);
+  margin: 0.4rem 0 0.6rem;
+  position: relative;
+  z-index: 0;
+  cursor: grab;
+  &:active { cursor: grabbing; }
+}
+.ash-map.leaflet-container { font-family: var(--bodyFont); }
+.ash-map-error {
+  padding: 2rem;
+  text-align: center;
+  color: var(--gray);
+}
+.ash-map-hint {
+  text-align: center;
+  font-family: var(--headerFont);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin: 0.4rem 0 1.6rem;
+}
+
+/* Попапы локаций — «свитки» в стиле темы */
+.leaflet-popup-content-wrapper {
+  background: var(--light) !important;
+  color: var(--darkgray) !important;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: 12px !important;
+  box-shadow: var(--ash-shadow-lg) !important;
+}
+.leaflet-popup-tip {
+  background: var(--light) !important;
+  border: 1px solid var(--ash-gold-line);
+}
+.leaflet-popup-content {
+  margin: 12px 16px !important;
+  line-height: 1.5 !important;
+}
+.ash-map-popup {
+  & h3 {
+    font-family: var(--headerFont);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 0.3rem;
+    color: var(--ash-heading);
+  }
+  & p {
+    margin: 0 0 0.55rem;
+    font-size: 0.85rem;
+    color: var(--gray);
+  }
+  & a {
+    font-family: var(--headerFont);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    color: var(--secondary);
+    background-image: none;
+  }
+}
+
+/* Маркеры: золотые ромбы с пульсирующим кольцом */
+.ash-map-marker-wrap { background: transparent; border: none; }
+.ash-map-marker { position: relative; width: 18px; height: 18px; }
+.ash-map-marker .core {
+  position: absolute;
+  inset: 4px;
+  background: linear-gradient(135deg, #f6d68d, var(--ash-gold));
+  transform: rotate(45deg);
+  border-radius: 3px;
+  border: 1px solid rgba(255, 243, 214, 0.9);
+  box-shadow: 0 0 12px rgba(216, 168, 62, 0.85), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.ash-map-marker .ring {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--ash-gold);
+  border-radius: 50%;
+  animation: ash-marker-pulse 2.6s ease-out infinite;
+}
+@keyframes ash-marker-pulse {
+  0% { transform: scale(0.45); opacity: 0.95; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+/* Кнопки зума в стиле темы */
+.leaflet-bar {
+  border: 1px solid var(--ash-gold-line) !important;
+  box-shadow: var(--ash-shadow-sm) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+.leaflet-bar a {
+  background: var(--light) !important;
+  color: var(--ash-gold) !important;
+  border-bottom: 1px solid var(--ash-gold-line) !important;
+  font-family: var(--headerFont);
+  font-weight: 700;
+  transition: background 0.25s var(--ash-ease), color 0.25s;
+  &:hover { background: var(--ash-gold-soft) !important; color: var(--dark) !important; }
+}
+.leaflet-bar a.leaflet-disabled { color: var(--gray) !important; }
+.leaflet-control-attribution { display: none; }
+
+/* ─────────────────── Хроника: мега-таймлайн (страница-летопись) ────────── */
+.ash-chronicle {
+  margin: 2rem 0 0.6rem;
+}
+
+/* Головной блок: статистика кампании */
+.ash-chronicle-head {
+  margin-bottom: 2.8rem;
+}
+.ash-chronicle-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+.ash-chronicle-stat {
+  position: relative;
+  min-width: 150px;
+  padding: 1rem 1.4rem 0.95rem;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: 14px;
+  background:
+    linear-gradient(165deg, var(--ash-gold-soft), transparent 62%),
+    var(--ash-card);
+  box-shadow: var(--ash-shadow-sm);
+  text-align: center;
+  overflow: hidden;
+  transition: transform 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease), border-color 0.3s var(--ash-ease);
+  &:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
+    box-shadow: var(--ash-shadow-lg), 0 0 0 3px var(--ash-gold-soft);
+  }
+  &::after {
+    content: "✦";
+    position: absolute;
+    right: 9px;
+    top: 6px;
+    font-size: 0.55rem;
+    color: var(--ash-gold);
+    opacity: 0.75;
+  }
+}
+.ash-chronicle-stat-big {
+  display: block;
+  font-family: var(--headerFont);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  color: var(--ash-gold);
+  &.ash-date {
+    font-size: 1.02rem;
+    letter-spacing: 0.05em;
+  }
+}
+.ash-chronicle-stat-small {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--headerFont);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+/* Зигзаг: центральная золотая нить */
+.ash-chronicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+    margin-left: -0.5px;
+    background: linear-gradient(180deg, transparent, var(--ash-gold-line) 8%, var(--ash-gold-line) 92%, transparent);
+  }
+}
+
+.ash-chronicle-item {
+  position: relative;
+  box-sizing: border-box;
+  width: 50%;
+  padding: 0 3rem 3.4rem 0;
+  &:nth-child(even) {
+    margin-left: 50%;
+    padding: 0 0 3.4rem 3rem;
+  }
+  /* нить-соединитель от карточки к печати */
+  &::before {
+    content: "";
+    position: absolute;
+    top: 2.1rem;
+    right: 0;
+    width: 3rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--ash-gold-line), transparent);
+  }
+  &:nth-child(even)::before {
+    right: auto;
+    left: 0;
+    background: linear-gradient(270deg, var(--ash-gold-line), transparent);
+  }
+}
+
+/* Золотая печать с датой */
+.ash-chronicle-badge {
+  position: absolute;
+  top: 0;
+  right: -2.1rem;
+  width: 4.2rem;
+  height: 4.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 2px;
+  box-sizing: border-box;
+  overflow: hidden; /* страховка: дата никогда не вылезает за круг */
+  border-radius: 50%;
+  border: 1px solid var(--ash-gold);
+  background:
+    radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--ash-gold) 26%, transparent), transparent 68%),
+    var(--light);
+  box-shadow: 0 0 0 4px var(--light), 0 0 24px var(--ash-gold-soft), var(--ash-shadow-sm);
+}
+.ash-chronicle-item:nth-child(even) .ash-chronicle-badge {
+  right: auto;
+  left: -2.1rem;
+}
+/* День/месяц/год внутри печати: жёсткий line-height 1.1 — стопка всегда
+   по центру круга, ничего не вылезает. Размеры подобраны под диаметр
+   4.2rem: день крупный, месяц/год читаемые. */
+.ash-chronicle-day,
+.ash-chronicle-month,
+.ash-chronicle-year {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.ash-chronicle-day {
+  font-family: var(--headerFont);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--ash-heading);
+}
+.ash-chronicle-month {
+  font-family: var(--headerFont);
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ash-gold);
+}
+.ash-chronicle-year {
+  font-family: var(--headerFont);
+  font-size: 0.64rem;
+  font-weight: 600;
+  /* мягкое золото вместо серого — виден на обеих темах */
+  color: color-mix(in srgb, var(--ash-gold) 58%, var(--gray));
+}
+/* АВТОВЫРАВНИВАНИЕ печати: набор полей любой (только год, день+месяц,
+   всё сразу…) — флекс-колонка с justify-content:center центрирует любую
+   комбинацию, а классы ash-badge-N подбирают размер текста под число
+   строк. Одна строка — крупнее, две — средний, три — как было. */
+.ash-badge-1 .ash-chronicle-day,
+.ash-badge-1 .ash-chronicle-month,
+.ash-badge-1 .ash-chronicle-year {
+  font-size: 1.06rem;
+}
+.ash-badge-2 .ash-chronicle-day {
+  font-size: 1.18rem;
+}
+.ash-badge-2 .ash-chronicle-month,
+.ash-badge-2 .ash-chronicle-year {
+  font-size: 0.68rem;
+}
+
+/* Карточка сессии */
+.ash-chronicle-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: 16px;
+  padding: 1.15rem 1.5rem 1.25rem;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--lightgray) 55%, transparent), transparent 62%),
+    var(--light);
+  box-shadow: var(--ash-shadow-sm);
+  transition: transform 0.4s var(--ash-ease), border-color var(--ash-dur) var(--ash-ease);
+  /* тень hover — на ::after, анимируется только opacity (без перерисовки теней) */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: var(--ash-shadow-lg), 0 0 0 3px var(--ash-gold-soft);
+    transition: opacity 0.4s var(--ash-ease);
+  }
+  &:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--ash-gold) 60%, transparent);
+    &::after { opacity: 1; }
+  }
+}
+.ash-chronicle-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--ash-heading);
+}
+.ash-chronicle-card p {
+  margin: 0 0 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--gray);
+}
+/* Фото внутри записи хроники: вставляется прямо в каллоут [!entry] как
+   обычный embed Obsidian (![[Медиа/фото.jpg]]) или markdown-картинка.
+   Картинка центрируется, получает золотую рамку и не вылезает за карточку. */
+.ash-chronicle-card img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.7rem auto 0.6rem;
+  border-radius: 12px;
+  border: 1px solid var(--ash-gold-line);
+  box-shadow: var(--ash-shadow-sm);
+}
+.ash-chronicle-more a {
+  font-family: var(--headerFont);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--secondary);
+  background-image: none;
+  transition: color 0.25s var(--ash-ease);
+  &:hover { color: var(--ash-gold); }
+}
+
+/* Пустая лента летописи (ручной режим без записей) */
+.ash-chronicle-empty {
+  border: 1px dashed color-mix(in srgb, var(--ash-gold) 40%, transparent);
+  border-radius: var(--ash-radius);
+  background: var(--ash-card);
+  padding: 1.5rem 1.7rem;
+  text-align: center;
+  font-family: var(--headerFont);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--gray);
+  & code {
+    font-family: var(--codeFont);
+    font-size: 0.85em;
+    background: var(--ash-gold-soft);
+    padding: 0.1rem 0.35rem;
+    border-radius: 6px;
+    color: var(--ash-gold);
+  }
+}
+
+/* Тело ручной записи летописи (перенесённый каллоут [!entry]) */
+.ash-chronicle-manual-body {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--gray);
+  & p { margin: 0 0 0.6rem; }
+  & p:last-child { margin-bottom: 0; }
+  & a {
+    font-family: var(--headerFont);
+    font-size: 0.85rem;
+    color: var(--secondary);
+    background-image: none;
+    &:hover { color: var(--ash-gold); }
+  }
+  & em, & strong { color: var(--ash-heading); }
+}
+
+/* Компактный таймлайн на главной: ссылка на полную летопись */
+.ash-timeline-more {
+  display: block;
+  text-align: center;
+  margin: -0.7rem 0 1.3rem;
+  font-family: var(--headerFont);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  background-image: none !important;
+  transition: color 0.25s var(--ash-ease);
+  &:hover { color: var(--ash-gold); }
+}
+
+@media all and ($mobile) {
+  .ash-chronicle-stats { gap: 0.6rem; }
+  .ash-chronicle-stat {
+    min-width: 0;
+    flex: 1 1 30%;
+    padding: 0.7rem 0.5rem 0.65rem;
+    border-radius: 12px;
+  }
+  .ash-chronicle-stat-big { font-size: 1.15rem; }
+  .ash-chronicle-stat-big.ash-date { font-size: 0.76rem; }
+  .ash-chronicle-stat-small { font-size: 0.56rem; letter-spacing: 0.08em; }
+
+  /* Лента: слева золотая нить с печатями-кружками, справа карточки.
+     Верхний край карточки — строго на уровне верхнего края печати;
+     ширина карточек одинаковая (вся свободная часть ряда), текст
+     переносится, ничего ни на что не налезает. */
+  .ash-chronicle-list::before {
+    left: 1.55rem;
+    margin-left: -0.5px;
+  }
+  .ash-chronicle-item,
+  .ash-chronicle-item:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 2.4rem 3.55rem;
+  }
+  .ash-chronicle-badge,
+  .ash-chronicle-item:nth-child(even) .ash-chronicle-badge {
+    left: 1.55rem;      /* центр печати = центр нити */
+    top: 0;             /* верх печати = верх карточки */
+    right: auto;
+    transform: translateX(-50%);
+    width: 3.1rem;
+    height: 3.1rem;
+  }
+  .ash-chronicle-day { font-size: 1.02rem; }
+  .ash-chronicle-month { font-size: 0.5rem; }
+  .ash-chronicle-year { font-size: 0.58rem; }
+  .ash-badge-1 .ash-chronicle-day,
+  .ash-badge-1 .ash-chronicle-month,
+  .ash-badge-1 .ash-chronicle-year {
+    font-size: 0.9rem;
+  }
+  .ash-badge-2 .ash-chronicle-day { font-size: 0.98rem; }
+  .ash-badge-2 .ash-chronicle-month,
+  .ash-badge-2 .ash-chronicle-year { font-size: 0.58rem; }
+  /* Печать на мобиле: чуть плотнее, три строки по центру круга */
+  .ash-chronicle-badge {
+    gap: 1px;
+    padding: 3px 1px;
+  }
+  /* Соединитель: от края до центра печати (не тянется под карточку) */
+  .ash-chronicle-item::before,
+  .ash-chronicle-item:nth-child(even)::before {
+    left: 0;
+    right: auto;
+    top: 1.55rem;
+    width: 1.55rem;
+    background: linear-gradient(90deg, var(--ash-gold-line), transparent);
+  }
+  /* Карточки: компактнее, контент переносится, фото вписываются */
+  .ash-chronicle-card {
+    padding: 0.95rem 1rem 1rem;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+  .ash-chronicle-card h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+  .ash-chronicle-card p,
+  .ash-chronicle-manual-body {
+    font-size: 0.85rem;
+  }
+}
+
+/* ─────────────────────────── Таймлайн кампании ───────────────────────── */
+.ash-timeline {
+  margin: 2.6rem 0 1.4rem;
+}
+.ash-timeline-title {
+  font-family: var(--headerFont);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ash-gold);
+  text-align: center;
+  margin: 0 0 1.7rem;
+  &::after {
+    content: "";
+    display: block;
+    width: 64px;
+    height: 2px;
+    margin: 0.6rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--ash-gold), transparent);
+  }
+}
+.ash-timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--ash-gold-line) 10%, var(--ash-gold-line) 90%, transparent);
+  }
+}
+.ash-timeline-item {
+  position: relative;
+  padding: 0 0 1.4rem 40px;
+}
+.ash-timeline-dot {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  background: var(--light);
+  border: 2px solid var(--ash-gold);
+  box-sizing: border-box;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--ash-gold-soft);
+}
+.ash-timeline-date {
+  display: block;
+  font-family: var(--headerFont);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  color: var(--ash-gold);
+  margin-bottom: 0.35rem;
+  /* выравнивание по центру ромбика и зазор до его угла */
+  line-height: 1.4;
+  padding-top: 2px;
+  margin-left: 6px;
+}
+.ash-timeline-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--ash-gold-line);
+  border-radius: var(--ash-radius);
+  background: var(--ash-card);
+  padding: 0.85rem 1.1rem;
+  box-shadow: var(--ash-shadow-sm);
+  transition: border-color var(--ash-dur) var(--ash-ease), transform var(--ash-dur) var(--ash-ease);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 0 3px var(--ash-gold-soft);
+    transition: opacity var(--ash-dur) var(--ash-ease);
+  }
+  &:hover {
+    border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
+    transform: translateX(5px);
+    &::after { opacity: 1; }
+  }
+  & h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+  & p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--gray);
+  }
+}
+
+@media all and ($mobile) {
+  .ash-map { height: 380px; }
+}
+
+/* ─────────── Правая колонка на мобильных и планшетах: ровные карточки ── */
+/* Граф и обратные ссылки должны стоять в ряд и иметь ОДИНАКОВУЮ высоту.
+   Проблемы базы+плагина: base даёт row с flex:1 и max-height:24rem, а плагин
+   графа фиксирует .graph-outer высотой 250px — карточки получались разной
+   высоты; auto-fit-сетка на планшете создавала лишние треки и квадраты
+   разрастались до 362px. Решение: ровно 2 колонки, обе карточки одной
+   высоты; на мобильных высота равна ширине карточки (квадрат 1:1), на
+   планшете — фиксированная. Ссылки прокручиваются внутри. */
+@media all and not ($desktop) {
+  .sidebar.right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+  }
+  .sidebar.right > * {
+    flex: none !important;
+    max-height: none !important;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  /* Обе карточки — точные квадраты на ЛЮБОЙ ширине.
+     Фолбэк: height calc(50vw - 22px) — на не-десктопе правая колонка всегда
+     во всю ширину страницы, поэтому формула точная (на 390px → 173px).
+     В браузерах БЕЗ поддержки aspect-ratio (iOS <15, Chrome <88) панели
+     иначе схлопывались в ноль и «пропадали». */
+  .sidebar.right > .graph,
+  .sidebar.right > .backlinks {
+    height: calc(50vw - 22px);
+    min-height: 150px;
+    box-sizing: border-box;
+  }
+  @supports (aspect-ratio: 1 / 1) {
+    .sidebar.right > .graph,
+    .sidebar.right > .backlinks {
+      height: auto;
+      aspect-ratio: 1 / 1;
+    }
+  }
+  /* Оглавление (видно только на планшете) уходит на свой ряд во всю ширину */
+  .sidebar.right > .toc {
+    grid-column: 1 / -1;
+  }
+  .sidebar.right > .graph {
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar.right > .graph .graph-outer {
+    height: 100% !important;
+    min-height: 0;
+    flex: 1;
+  }
+  .sidebar.right > .backlinks {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Свёрнутые ссылки на мобиле/планшете: карточка сжимается к заголовку */
+  .sidebar.right > .backlinks.collapsed {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    align-self: start;
+  }
+  .sidebar.right > .backlinks ul.overflow {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* ────── Десктоп: симметрия левой и правой панелей ───────────────────── */
+/* Ориентиры заданы пользователем: верхняя грань графа — на уровне верхнего
+   края названия «Пепел Эльдории», нижний край проводника — на уровне
+   нижнего края обратных ссылок. Оба сайдбара sticky height:100vh с
+   padding 6rem/2rem, поэтому: explorer растягивается на оставшуюся высоту
+   левой колонки (его низ = 100vh - 2rem), обратные ссылки — на оставшуюся
+   высоту правой (их низ = 100vh - 2rem) → грани совпадают. */
+@media all and not ($mobile) {
+  /* Наш глобальный h2 { margin-top: 2.6rem } сдвигал название вниз —
+     убираем, чтобы верх названия совпал с верхней гранью графа */
+  .sidebar.left .page-title {
+    margin-top: 0;
+  }
+  .sidebar.left .explorer {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    /* Длинное дерево (все папки раскрыты) растягивало карточку до 800+px
+       и её нижний край уезжал за экран вместе со скроллом страницы —
+       до последних пунктов было не достать. Ограничиваем карточку
+       доступной высотой, а скролл уводим ВНУТРЬ дерева (overflow auto
+       ниже). 5.5rem — название сайта + тулбар + отступы. */
+    max-height: calc(100vh - 5.5rem);
+  }
+  /* Возвращаем сворачивание (перебивает плагинное правило): в свёрнутом
+     виде остаётся строка заголовка с шевроном, дерево скрыто. Правило
+     живёт здесь (не в $desktop): на планшетах аккордеон тоже работает,
+     а без него свёрнутый проводник оставался пустым растянутым каркасом
+     на всю высоту колонки. */
+  .sidebar.left .explorer.collapsed {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+  .sidebar.left .explorer .explorer-content {
+    /* Дерево ужимается под карточку и скроллится ВНУТРИ неё.
+       Тонкость: слои плагина перебивают overflow/height, а при
+       flex-grow:1 scrollHeight совпадал с clientHeight и внутренний
+       скролл не появлялся вообще — длинный список просто выпирал за
+       нижний край карточки и уезжал за экран. Поэтому комбинация:
+       flex-shrink (контент ужимается), min-height:0 (разрешаем ужаться
+       меньше содержимого) и важный overflow-y. */
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    /* Аккордеон (max-height задаёт JS): transition должен работать и на
+       планшетах (801–1199px) — раньше правило жило в $desktop, и на
+       планшете раскрытие происходило мгновенным скачком без анимации */
+    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease);
+  }
+  /* Скроллбар дерева не должен мелькать во время анимации: правило живёт
+     здесь (не в $desktop), потому что на планшетах (801–1199px) аккордеон
+     тоже работает, а десктопный media-блок не применялся. Здесь же и фейд
+     прозрачности свёрнутого дерева. ВАЖНО: при РАСКРЫТИИ класс collapsed
+     снимается сразу, поэтому скроллбар на время анимации прячет JS
+     (инлайн overflow:hidden в ashAccordion, до конца анимации). */
+  .sidebar.left .explorer.collapsed .explorer-content {
+    opacity: 0;
+    overflow: hidden;
+  }
+  /* ── Прокрутка ВНУТРИ карточки проводника ──
+     Настоящий скролл-контейнер плагина — не .explorer-content (он block
+     без собственной высоты, scrollHeight всегда равен clientHeight), а
+     вложенный UL.explorer-ul.overflow. Ограничиваем ИМЕННО его высотой
+     карточки — тогда длинное дерево (все папки раскрыты) прокручивается
+     колесом на месте, а не выпирает за нижний край экрана. */
+  .sidebar.left .explorer .explorer-content ul.explorer-ul {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sidebar.right .backlinks {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    /* аккордеон: JS анимирует инлайн-кеп max-height синхронно со списком;
+       border-color — подсветка границы как у проводника (базовое правило
+       выше перекрывается этим — держим transition полным) */
+    transition: max-height 0.5s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  }
+  /* Свёрнутые ссылки: панель сжимается к заголовку (фон едет синхронно
+     со списком — кеп задаёт и анимирует JS) */
+  .sidebar.right .backlinks.collapsed {
+    flex: 0 0 auto;
+  }
+  .sidebar.right .backlinks ul.overflow {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* ────── Десктоп: сворачивание проводника + выравнивание графа ─────────── */
+@media all and ($desktop) {
+  /* Сворачивание/transition проводника перенесены в not($mobile) —
+     аккордеон работает и на планшетах */
+
+  /* Верхняя грань графа — на уровне верхней грани проводника.
+     Сдвиг = высота (название сайта + тулбар + промежутки) над проводником.
+     При изменении длины названия/шрифтов подправь это число. */
+  .sidebar.right > .graph {
+    margin-top: 125px;
+  }
+}
+
+/* ── Фоновый музыкальный плеер (над графом, в правой колонке) ─────────
+   Стиль — как у поисковой пилюли и кнопок темы/чтения: золотая рамка,
+   карточный фон, круглые кнопки. Название трека — тултип при наведении. */
+.ash-music {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border-radius: 999px;
+  /* фон как у панели проводника, но ПЛОТНЫЙ: плеер висит над графом и
+     карточками, полупрозрачная капсула давала просвечивание под иконками */
+  background-color: var(--ash-card-solid);
+  background-image: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
+  box-shadow: var(--ash-shadow-sm);
+  transition: border-color 0.35s var(--ash-ease);
+  &:hover {
+    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+  }
+  & button {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--ash-gold);
+    cursor: pointer;
+    padding: 0;
+    transition: background var(--ash-dur-fast) var(--ash-ease), color var(--ash-dur-fast) var(--ash-ease), transform var(--ash-dur-fast) var(--ash-ease);
+    &:hover {
+      background: var(--ash-gold-soft);
+      color: var(--dark);
+    }
+    &.ash-m-prev:active, &.ash-m-play:active, &.ash-m-next:active { transform: scale(0.97); }
+    & svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+  }
+  & .ash-m-vol {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 2px 0 4px;
+    color: var(--ash-gold);
+    & svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+      cursor: pointer;
+    }
+  }
+  /* Мут: клик по иконке динамика — перечёркнутый вариант */
+  & .ash-m-vol .icon-off { display: none; }
+  &.muted {
+    & .ash-m-vol .icon-on { display: none; }
+    & .ash-m-vol .icon-off { display: block; }
+    & .ash-m-vol { color: var(--gray); }
+    & input[type="range"] {
+      background: color-mix(in srgb, var(--gray) 45%, transparent);
+    }
+  }
+  & input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--ash-gold), var(--ash-gold-line));
+    outline: none;
+    cursor: pointer;
+    &::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ash-gold);
+      border: 1px solid color-mix(in srgb, #ffffff 60%, transparent);
+      box-shadow: 0 0 6px var(--ash-gold-soft);
+    }
+    &::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border: 1px solid color-mix(in srgb, #ffffff 60%, transparent);
+      border-radius: 50%;
+      background: var(--ash-gold);
+    }
+  }
+  /* Бейдж мьюта — только на мобильной компактной кнопке, на десктопе скрыт */
+  & .ash-m-mute-badge { display: none; }
+  & .ash-music-title {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, 4px);
+    background: var(--light);
+    border: 1px solid var(--ash-gold-line);
+    border-radius: 10px;
+    padding: 4px 12px;
+    font-family: var(--headerFont);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--ash-heading);
+    white-space: nowrap;
+    box-shadow: var(--ash-shadow-sm);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s var(--ash-ease), transform 0.25s var(--ash-ease);
+    z-index: 5;
+  }
+  &:hover .ash-music-title {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  /* переключение иконок плей/пауза */
+  & .icon-pause { display: none; }
+  &.playing .icon-play { display: none; }
+  &.playing .icon-pause { display: block; }
+}
+/* Десктоп: плеер выровнен по ВЕРХУ поисковой пилюли левой колонки
+   (заголовок сайта 41.5px + отступы ≈ 60.6px ниже верха колонки).
+   Сдвиг — position: relative; top, поток не трогается: граф остаётся
+   на месте, его компенсация не меняется. На планшете/мобиле правая
+   колонка — сетка, выравнивание по поиску не нужно. */
+@media all and ($desktop) {
+  .sidebar.right > .ash-music {
+    position: relative;
+    top: 60.6px;
+  }
+  .sidebar.right:has(> .ash-music) > .graph {
+    /* 125px (симметрия без плеера) − 42px (панель) − 19.2px (gap сайдбара) */
+    margin-top: 64px;
+  }
+}
+/* Планшет/мобиле: правая колонка — сетка, плеер занимает весь ряд */
+@media all and not ($desktop) {
+  .sidebar.right > .ash-music {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+/* ── Граф: статичный, без анимации появления ──
+   (раньше на каждой навигации карточка пряталась на 400-900мс и проявлялась
+   фейдом — выглядело как «граф появляется с задержкой»; убрано по просьбе) */
+
+/* ── Навигационный замок: панель проводника не дёргается при переходах ── */
+html.ash-nav-lock .explorer-content {
+  transition: none !important;
+}
+/* ── Аккордеоны: полоса прокрутки прячется ТОЛЬКО у анимируемой панели ────
+   Класс .ash-no-scrollbar вешает JS на КОНТЕНТ конкретной панели на всё
+   время её анимации (не на <html> — скроллбары соседних панелей не
+   трогаются). Место под полосу постоянно зарезервировано
+   (scrollbar-gutter) — ширина контента не меняется ни на пиксель. */
+.sidebar.left .explorer .explorer-content,
+.sidebar.right .backlinks ul.overflow {
+  scrollbar-gutter: stable;
+}
+.ash-no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+}
+.ash-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+/* Замки проводника при навигации (html.ash-exp-open/closed) ПЕРЕНЕСЕНЫ
+   В ПАКЕТ ТЕМЫ (Effects.css) — вместе с анимацией выплывания панели
+   и предскрытием при загрузке. Один источник правды — пакет. */
+
 /* ─────────────────────────── Эффекты темы ──────────────────────────── */
 /* Слой эффектов не занимает места в потоке */
 .ash-fx { display: contents; }
-
-/* Канвас искр — за контентом */
-#ash-ember-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 0;
-  pointer-events: none;
-}
 
 /* Полоса прогресса чтения */
 .ash-scroll-progress {
@@ -1018,10 +2777,14 @@ img.ash-parallax {
 }
 .ash-scroll-progress-bar {
   height: 100%;
-  width: 0;
+  width: 100%;
+  /* progress через scaleX (transform), а не width: width дёргает layout
+     каждый кадр скролла, transform комбинируется на GPU без перерасчёта */
+  transform: scaleX(0);
+  transform-origin: 0 0;
   background: linear-gradient(90deg, var(--ash-gold), var(--ash-violet) 80%);
   box-shadow: 0 0 12px rgba(216, 168, 62, 0.55);
-  transition: width 0.15s linear;
+  transition: transform 0.15s linear;
 }
 
 /* Кнопка «наверх» */
@@ -1059,15 +2822,62 @@ img.ash-parallax {
   &:active { transform: scale(0.94); }
 }
 
-/* Раскрытие при прокрутке */
+/* ── Появление контента (reveal) ───────────────────────────────────────
+   Два уровня скрытия:
+   1) структурное предскрытие с САМОГО ПЕРВОГО КАДРА: html.ash-js ставится
+      скриптом темы в <head> до парсинга body, поэтому контент ни разу не
+      успевает отрисоваться видимым. Раньше атрибут вешался только в
+      DOMContentLoaded — первый экран успевал «выпасть» из прозрачности
+      (флеш при каждой загрузке и каждой SPA-навигации);
+   2) data-ash-reveal (ставит JS) — для элементов вне структурного набора
+      (например, хроника, собранная на клиенте).
+   transition — ТОЛЬКО на .ash-revealed: скрытие мгновенное (без обратного
+   фейда), появление плавное. p:has(img) исключён: пустой абзац-обёртка
+   картинки не имеет высоты до загрузки, JS его не помечает — остался бы
+   скрытым навсегда. */
+html.ash-js article .markdown-rendered > *:not(p:has(img)):not(.ash-map),
+html.ash-js li.section-li,
+html.ash-js .backlinks li,
+html.ash-js li.ash-chronicle-item {
+  opacity: 0;
+  transform: translateY(12px);
+}
 [data-ash-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.85s var(--ash-ease), transform 0.85s var(--ash-ease);
+  transform: translateY(12px);
 }
 [data-ash-reveal].ash-revealed {
+  /* !important: структурное предскрытие выше по специфичности
+     (html.ash-js article .markdown-rendered > * = 0,2,3 против 0,2,0) —
+     без него раскрытие не побеждало и контент оставался скрытым */
+  opacity: 1 !important;
+  transform: none !important;
+  transition: opacity 0.6s var(--ash-ease), transform 0.6s var(--ash-ease);
+}
+
+/* ── Появление панелей правой колонки при загрузке страницы ────────────
+   Оглавление, обратные ссылки и граф раньше были видны с первого кадра,
+   пока весь контент плавно проявлялся после load — страница «выскакивала»
+   рывком. Теперь панели скрыты с первого кадра (html.ash-js ставится в
+   head до парсинга) и проявляются той же волной, что и текст: класс
+   ash-revealed вешает JS после window load (при SPA-навигациях панели уже
+   помечены и не мигают). */
+html.ash-js .sidebar.right > .toc:not(.ash-revealed),
+html.ash-js .sidebar.right > .backlinks:not(.ash-revealed),
+html.ash-js .sidebar.right > .graph:not(.ash-revealed),
+html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.sidebar.right > .toc.ash-revealed,
+.sidebar.right > .backlinks.ash-revealed,
+.sidebar.right > .graph.ash-revealed,
+.sidebar.right > .ash-music.ash-revealed {
   opacity: 1;
   transform: none;
+  /* transition включает и border-color/box-shadow — иначе reveal-переход
+     перекрывал бы базовую подсветку границ панелей (как у проводника) */
+  transition: opacity 0.6s var(--ash-ease), transform 0.6s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
 }
 
 /* ─────────────────────────── Режим чтения ──────────────────────────── */
@@ -1093,16 +2903,50 @@ img.ash-parallax {
     animation-duration: 0.01ms !important;
   }
   [data-ash-reveal] { opacity: 1 !important; transform: none !important; }
+  /* Без JS-раскрытия (ASH.reduced) атрибуты не ставятся — структурное
+     предскрытие тоже отключаем, иначе контент останется невидимым */
+  html.ash-js article .markdown-rendered > *:not(p:has(img)),
+  html.ash-js li.section-li,
+  html.ash-js .backlinks li,
+  html.ash-js li.ash-chronicle-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   img.ash-parallax { animation: none; }
+  html.ash-js article .markdown-rendered img {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
 }
 
 /* ─────────────────────────── Мобильные ─────────────────────────────── */
 @media all and ($mobile) {
+  /* База ставит html { width: 100vw }: при появлении скроллбара (например,
+     после закрытия выдвижного проводника) vw пересчитывается с учётом
+     скроллбара и layout viewport расползается на 16px, утаскивая за собой
+     фиксированные элементы (полоса прогресса). На мобиле держим 100%
+     и жёстко запрещаем горизонтальное переполнение. */
+  html { width: 100%; max-width: 100%; overflow-x: clip; }
+
+  /* Шторка проводника: тоже без vw — иначе после появления скроллбара
+     она становится шире экрана и расширяет layout viewport */
+  .explorer .explorer-content { width: 100%; }
+
   h1.article-title { font-size: 2rem; }
   .markdown-rendered > p:first-child:first-letter { font-size: 2.9em; }
   img.ash-parallax { height: 200px; }
   .ash-top { right: 1rem; bottom: 1rem; width: 42px; height: 42px; }
-  body[data-slug="index"] h1.article-title { font-size: 2.2rem; }
+  body.ash-hero-title .center h1.article-title {
+    font-size: 2.2rem;
+    /* перелив отключаем: на мобильных GPU-бюджет мал, а бесконечная
+       анимация background-position держит постоянный repaint.
+       Селектор должен совпадать с десктопным правилом (иначе по
+       специфичности/порядку проиграет и останутся шиммер + гигантский
+       шрифт) */
+    animation: none;
+  }
   .center, article, .markdown-rendered { min-width: 0; }
   .markdown-rendered table {
     display: block;
@@ -1111,9 +2955,430 @@ img.ash-parallax {
   }
   .sidebar.left {
     border-right: none;
-    border-bottom: 1px solid color-mix(in srgb, var(--ash-gold) 12%, transparent);
-    flex-wrap: wrap;
-    & .recent-notes { flex-basis: 100%; order: 10; }
-    & .explorer { order: 11; }
+    border-bottom: none;
   }
+
+  /* Убираем подпись «Проводник» на мобиле: наша стилизация
+     button.desktop-explorer { display: flex } лежит ВНЕ CSS-слоя плагина и
+     перебивала его media-правило display: none — надпись наплывала на
+     заголовок сайта. Убиваем обе кнопки-заголовки жёстко. */
+  .explorer button.desktop-explorer,
+  .explorer .title-button {
+    display: none !important;
+  }
+  /* ── Кнопка проводника (бургер) — в общем стиле тулбара ──
+     Была голым квадратом 34×34 без рамки и радиуса: выбивалась из ряда
+     круглых кнопок. Круг 40×40 с обводкой, как поиск/тема/чтение.
+     Блик не добавляем — ровный тон, без «стекла». */
+  .explorer button.mobile-explorer {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    box-sizing: border-box;
+    border: 1px solid var(--ash-gold-line) !important;
+    border-radius: 50% !important;
+    background-color: var(--ash-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--ash-shadow-sm);
+    color: var(--ash-gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: border-color 0.3s var(--ash-ease), background-color 0.3s var(--ash-ease);
+    &:active { background-color: var(--ash-gold-soft) !important; }
+    & svg { width: 18px; height: 18px; display: block; margin: 0; }
+  }
+  /* Запас под тень, сглаженный край и «магнит» темы (до ±4px) кнопки-бургера:
+     плагин задаёт контейнеру flex: 0 0 34px (под старую кнопку 34×34) с overflow:hidden,
+     а кнопка темы — 40px: кружок срезало справа на 6px. Ширина — под 40px.
+     Отрицательный margin компенсирует padding — раскладка не сдвигается. */
+  .sidebar.left .explorer.nav-files-container {
+    flex: 0 0 40px;
+    padding: 6px;
+    margin: -6px;
+  }
+
+  /* Название сайта: одна строка, по вертикали вровень с кнопкой проводника */
+  .sidebar.left {
+    padding: 0.8rem 0 0.6rem;
+    gap: 0.35rem;
+    /* Тулбар (плеер-трио + поиск + тема + чтение) не влезает справа от
+       заголовка — переносим его на свою строку ПОД заголовок. Заголовок
+       остаётся одной строкой на уровне бургера, ничего не накладывается.
+       Ширину тулбара НЕ растягиваем: он сжимается под контент, и поиск
+       остаётся рядом с кнопкой темы (flex:1-обёртка поиска не разъезжается). */
+    flex-wrap: wrap;
+  }
+  /* Повышенная специфичность: десктопное правило h2.page-title (0,1,1)
+     перебивало простое .page-title — заголовок оставался в две строки */
+  .sidebar.left h2.page-title {
+    font-size: 1rem !important;
+    line-height: 1.25;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .sidebar.left h2.page-title::after {
+    width: 36px;
+    height: 2px;
+    margin-top: 0.25rem;
+  }
+  /* Самые узкие экраны: ещё компактнее, чтобы имя влезало в одну строку */
+  @media (max-width: 374px) {
+    .sidebar.left h2.page-title {
+      font-size: 0.9rem !important;
+    }
+  }
+
+  /* Компактная кнопка поиска: прячем текстовую подпись, остаётся иконка */
+  .search-button p { display: none; }
+
+  /* Верхний ряд — все кнопки строго в одну линию.
+     Каждый плагин-компонент тулбара обёрнут в свой div с инлайн-стилем
+     align-self: center, и обёртки получают разную высоту (47px у dark/reader,
+     40px у search) — кнопки разъезжаются на 3px. Уравниваем: все обёртки
+     растянуты, контент внутри них центрируется. */
+  .sidebar.left .flex-component {
+    align-items: center;
+    height: 40px;
+  }
+  .sidebar.left .flex-component > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch !important;
+    line-height: 0;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    flex: none;
+    width: auto;
+    min-width: 0;
+  }
+  .sidebar.left .flex-component {
+    width: auto;
+  }
+  /* Плеер в верхней полосе: компактная группа из ТРЁХ кнопок 40×40 —
+     [предыдущий][плей/пауза][следующий] — в том же стиле, что поиск/тема.
+     Группа стоит первой в ряду: кнопка «следующий» оказывается сразу
+     слева от кнопки поиска. Управление прежнее: тап по плей — плей/пауза,
+     двойной тап — следующий трек, долгое нажатие — мут (бейдж в углу
+     кнопки плей). */
+  .sidebar.right > .ash-music {
+    display: none;
+  }
+  .ash-music.ash-music-mobile {
+    position: relative;
+    width: auto;
+    height: 40px;
+    flex: none;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    box-sizing: border-box;
+    /* ── ЕДИНАЯ КАПСУЛА ──
+       Три кнопки плеера — одна группа с ОДНОЙ цельной обводкой по
+       внешнему контуру (как пилюля поиска). Внутренних рамок у кнопок
+       нет — именно двойные рамки давали «рваный» край. */
+    border: 1px solid var(--ash-gold-line) !important;
+    border-radius: 999px !important;
+    background-color: var(--ash-card-solid) !important;
+    background-image: none !important;
+    box-shadow: var(--ash-shadow-sm);
+    overflow: hidden;
+    & button {
+      width: 40px;
+      height: 40px;
+      box-sizing: border-box;
+      border: none !important;
+      border-radius: 0 !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      /* svg — БЕЗ display: display:block на ВСЕХ иконках ломал
+         переключение play/pause (показывались обе сразу) */
+      & svg { width: 16px; height: 16px; }
+      &:active { background-color: var(--ash-gold-soft) !important; }
+    }
+    /* Скругления по краям капсулы: активная подсветка не должна
+       вылезать за контур группы */
+    & button:first-child { border-radius: 999px 0 0 999px !important; }
+    & button:last-child { border-radius: 0 999px 999px 0 !important; }
+    /* якорь для бейджа мьюта — он в углу КНОПКИ плей, не всей группы */
+    & .ash-m-play { position: relative; }
+    & .ash-m-vol { display: none; }
+    & .ash-music-title { display: none; }
+  }
+  /* Бейдж мьюта на мобильной кнопке: маленький перечёркнутый динамик */
+  .ash-music.ash-music-mobile .ash-m-mute-badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--light);
+    border: 1px solid var(--ash-gold-line);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--ash-gold);
+    svg { width: 9px; height: 9px; }
+  }
+  /* специфичность выше, чем у правила скрытия (0,3,0) — иначе бейдж
+     никогда не показывался бы даже при мьюте */
+  .ash-music.ash-music-mobile.muted .ash-m-mute-badge {
+    display: flex;
+  }
+  .search-button {
+    padding: 0 !important;
+    vertical-align: middle;
+  }
+  .search > .search-button svg,
+  .search .search-button svg {
+    margin: 0 !important;
+    /* Десктопное правило вешает absolute-позицию иконки у левого края;
+       на мобиле возвращаем в поток (кнопка-квадрат 40×40) */
+    position: static;
+    transform: none;
+  }
+
+  /* Тап-зоны ровно 40×40 (гайдлайны Apple/Android), иконки строго по центру */
+  .darkmode, .readermode, .search-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .darkmode svg, .readermode svg {
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Предскрытие панели проводника при загрузке — ПЕРЕНЕСЕНО В ПАКЕТ
+     (Effects.css, html.ash-js:not(.ash-ready) .explorer-content). */
+
+  /* Проводник на мобиле (карточка справа, выезд с анимацией) — ПЕРЕНЕСЁН
+     В ПАКЕТ (Effects.css): .explorer.nav-files-container .explorer-content
+     с position:fixed/transform/transition, состояние :not(.collapsed) и
+     lock-scroll без сдвига контента. */
+}
+
+/* ═══════════════ ПАМЯТКА: большой заголовок для выбранной страницы ══════ */
+/* Большой заголовок включается ПАРАМЕТРОМ в свойствах markdown-файла —
+   никакой правки CSS не нужно. Просто добавь во frontmatter страницы:
+
+     ---
+     title: Название
+     hero-title: true
+     ---
+
+   Работает на ЛЮБОЙ странице (index.md и Хроники/Летопись.md уже настроены).
+   Селектор: body.ash-hero-title .center h1.article-title { @include ash-hero-title; }
+   (раздел «Главная (index)»). На мобильных размер и выключение шиммера
+   задаются правилом в мобильном media-блоке — он уже ловит все страницы
+   с параметром, ничего дописывать не нужно. */
+
+/* ══════════════════════════════════════════════════════════════════════
+   ВХОДНАЯ СТРАНИЦА («ВОРОТА») — полноэкранный заслон при заходе на сайт.
+   Тексты и кнопка — в content/Вход.md (frontmatter: gate-part-1/2,
+   gate-button, gate-once, gate: false — выключить). Пока html.ash-gated —
+   сайт скрыт (без «мигания» интерфейса); html.ash-gate-ready — ворота
+   построены. Клик по кнопке = вход: музыка + плавное растворение ворот.
+   ══════════════════════════════════════════════════════════════════════ */
+html.ash-gated {
+  overflow: hidden;
+}
+/* сайт за воротами не виден с самого первого кадра */
+html.ash-gated:not(.ash-gate-ready) #quartz-root {
+  visibility: hidden;
+}
+
+.ash-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(1100px 720px at 88% -12%, color-mix(in srgb, var(--ash-violet) 9%, transparent), transparent 62%),
+    radial-gradient(900px 640px at -8% 108%, var(--ash-gold-soft), transparent 58%),
+    var(--light);
+  transition: opacity 1.15s var(--ash-ease);
+}
+:root[saved-theme="dark"] .ash-gate {
+  background:
+    radial-gradient(1200px 760px at 88% -12%, rgba(138, 111, 209, 0.1), transparent 62%),
+    radial-gradient(960px 680px at -8% 112%, rgba(220, 174, 71, 0.07), transparent 58%),
+    radial-gradient(760px 520px at 50% 120%, rgba(60, 40, 90, 0.18), transparent 70%),
+    var(--light);
+}
+/* зерно — та же кинематографичная плёнка, что и на сайте */
+.ash-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* мягкое дыхание золотого света за текстом */
+.ash-gate-glow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(74vw, 920px);
+  height: min(74vw, 920px);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ash-gold) 10%, transparent), transparent 72%);
+  animation: ash-gate-breathe 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes ash-gate-breathe {
+  from { opacity: 0.45; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0.85; transform: translate(-50%, -50%) scale(1.07); }
+}
+
+.ash-gate-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  min-height: 62vh;
+  width: min(88vw, 980px);
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+  text-align: center;
+  transition: transform 1.15s var(--ash-ease), filter 1.15s var(--ash-ease);
+}
+
+/* Фразы живут в одной ячейке сетки: вторая встаёт точно на место первой */
+.ash-gate-phrase {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  transform: translateX(-44px);
+  filter: blur(9px);
+  transition:
+    opacity 1.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.7s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ash-gate-p1 {
+  font-family: var(--titleFont);
+  font-size: clamp(2.1rem, 6.5vw, 4.4rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  background: linear-gradient(112deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 58%, #fff8e6) 55%, var(--ash-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: blur(9px) drop-shadow(0 12px 34px color-mix(in srgb, var(--ash-gold) 22%, transparent));
+}
+.ash-gate-p2 {
+  /* тот же декоративный титульный шрифт, что у первой фразы */
+  font-family: var(--titleFont);
+  font-size: clamp(1.55rem, 4.6vw, 3rem);
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  color: var(--dark);
+}
+.ash-gate-phrase.ash-in {
+  opacity: 1;
+  transform: translateX(0);
+  filter: none;
+}
+.ash-gate-phrase.ash-out {
+  opacity: 0;
+  transform: translateX(34px);
+  filter: blur(5px);
+  transition-duration: 1.05s;
+}
+
+.ash-gate-button-slot {
+  grid-area: 2 / 1;
+  margin-top: clamp(2.2rem, 5vh, 3.6rem);
+}
+.ash-gate-enter {
+  font-family: var(--headerFont);
+  font-size: 1.22rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--ash-gold);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ash-gold) 46%, transparent);
+  border-radius: 999px;
+  padding: 0.9rem 2.9rem;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.35s var(--ash-ease),
+    color 0.35s var(--ash-ease),
+    border-color 0.35s var(--ash-ease),
+    box-shadow 0.35s var(--ash-ease);
+}
+.ash-gate-enter.ash-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.ash-gate-enter:hover,
+.ash-gate-enter:focus-visible {
+  background: var(--ash-gold);
+  color: var(--dark);
+  border-color: var(--ash-gold);
+  box-shadow: 0 0 38px color-mix(in srgb, var(--ash-gold) 40%, transparent);
+  outline: none;
+}
+
+/* Выход: ворота растворяются, сцена уходит вверх и в мягкий расфокус */
+.ash-gate.ash-exit {
+  opacity: 0;
+}
+.ash-gate-stage.ash-exit {
+  transform: translateY(-28px);
+  filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ash-gate-glow { animation: none; }
+  .ash-gate-phrase,
+  .ash-gate-phrase.ash-in,
+  .ash-gate-phrase.ash-out,
+  .ash-gate-enter,
+  .ash-gate-enter.ash-in {
+    transition: none;
+  }
+  .ash-gate-phrase {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .ash-gate-enter {
+    opacity: 1;
+    transform: none;
+  }
+  .ash-gate.ash-exit { transition: none; }
+  .ash-gate-stage.ash-exit { transition: none; }
 }

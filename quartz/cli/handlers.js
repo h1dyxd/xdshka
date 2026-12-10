@@ -400,6 +400,9 @@ export async function handleBuild(argv) {
   const buildMutex = new Mutex()
   let lastBuildMs = 0
   let cleanupBuild = null
+  // Ретраи при ложных ошибках watch-режима (файл читается в момент записи —
+  // sass/esbuild видят обрывок и кидают ошибку на случайной строке).
+  const buildRetries = {}
   const build = async (clientRefresh) => {
     const buildStart = new Date().getTime()
     lastBuildMs = buildStart
@@ -414,13 +417,27 @@ export async function handleBuild(argv) {
       await cleanupBuild()
     }
 
-    const result = await ctx.rebuild().catch((err) => {
+    let result
+    try {
+      result = await ctx.rebuild()
+      delete buildRetries[buildStart]
+    } catch (err) {
       console.error(
         `${styleText("red", "Failed to build Quartz.")} Check for syntax errors in your configuration or plugins.`,
       )
       console.log(`Reason: ${styleText("gray", err.message ?? String(err))}`)
+      const retry = (buildRetries[buildStart] || 0) + 1
+      if (retry <= 3) {
+        buildRetries[buildStart] = retry
+        console.log(
+          styleText("yellow", `Transient error — retrying rebuild in 1.2s (${retry}/3)...`),
+        )
+        setTimeout(() => build(clientRefresh), 1200)
+        release()
+        return
+      }
       process.exit(1)
-    })
+    }
     release()
 
     if (argv.bundleInfo) {
