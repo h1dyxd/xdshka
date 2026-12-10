@@ -57,6 +57,13 @@ html {
        прогресса вылезала на 16px за край после открытия шторки). */
     scrollbar-gutter: stable;
   }
+  /* Планшет (801–1199px): база даёт html width: 100vw, а vw включает полосу
+     прокрутки (резерв gutter, 10px) — сетка шире видимой области, и колонка
+     упиралась в правый край окна (отступ 6px вместо 16px). Берём ширину без полосы:
+     поля слева и справа симметричны. ПК и мобила не затронуты. */
+  @media all and ($tablet) {
+    width: 100%;
+  }
 }
 
 body {
@@ -1488,7 +1495,9 @@ li.section-li, .recent-notes li.recent-li {
     font-size: 0.78rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--gray);
+    /* Дата была var(--gray) (#3d3353) на тёмной карточке — контраст ~1.3:1.
+       Цвет основного текста: ~6.7:1 в тёмной, ~5:1 в светлой */
+    color: var(--darkgray);
     display: flex;
     gap: 0.6rem;
     align-items: center;
@@ -1498,6 +1507,9 @@ li.section-li, .recent-notes li.recent-li {
     & .tag { color: var(--ash-gold); }
   }
 }
+/* Плагин списка страниц задаёт li.section-li>.section .meta { opacity: .6 } —
+   вместе с цветом это съедало контраст даты. Сбрасываем с большей специфичностью */
+.page-listing li.section-li > .section .meta { opacity: 1; }
 
 /* 3D-наклон карточек */
 .ash-tilt {
@@ -1632,6 +1644,14 @@ footer {
       background-image: none;
       transition: color 0.25s;
       &:hover { color: var(--ash-gold); }
+      /* Мобила: ссылки были 40×16 и 26×16 — пальцем не попасть. Паддинг расширяет
+         зону нажатия до ≥40px, отрицательный margin его компенсирует: вид и
+         раскладка подвала не меняются */
+      @media all and ($mobile) {
+        display: inline-block;
+        padding: 12px 8px;
+        margin: -12px -8px;
+      }
     }
   }
   & p { color: var(--gray); font-size: 0.85rem; }
@@ -1738,6 +1758,24 @@ body:not(:has(.ash-fx[data-hero-title])) .sidebar.right > .backlinks:not(:has(a)
   display: none;
 }
 
+/* Заглушка для заметки с пустым телом. Список папки/тега лежит СОСЕДОМ статьи
+   (.page-listing после article), а у них markdown-rendered тоже пуст — их
+   исключаем через :has(+ .page-listing); титульные — по метке data-hero-title.
+   Только .center > article: во всплывающих окнах ссылок заглушки нет. */
+body:not(:has(.ash-fx[data-hero-title])) .center > article:not(:has(+ .page-listing)) > .markdown-rendered:empty::before {
+  content: "Летопись этой страницы ещё не написана";
+  display: block;
+  margin: 1.6rem 0;
+  padding: 1.1rem 1.4rem;
+  border: 1px dashed var(--ash-gold-line);
+  border-radius: var(--ash-radius);
+  background: var(--ash-gold-soft);
+  font-family: var(--headerFont);
+  font-style: italic;
+  text-align: center;
+  color: var(--darkgray);
+}
+
 /* Большой заголовок включается ПАРАМЕТРОМ hero-title: true в свойствах
    markdown-файла (frontmatter): SSR кладёт data-hero-title на .ash-fx,
    клиентский JS вешает класс body.ash-hero-title. Никаких привязок к slug
@@ -1821,7 +1859,53 @@ img.ash-parallax {
   cursor: grab;
   &:active { cursor: grabbing; }
 }
-.ash-map.leaflet-container { font-family: var(--bodyFont); }
+/* Фон рамки в тон темы: иначе у .leaflet-container из leaflet.css (грузится позже) светлый #ddd */
+.ash-map.leaflet-container {
+  font-family: var(--bodyFont);
+  background: color-mix(in srgb, var(--lightgray) 55%, var(--light));
+}
+/* Развёрнутая карта (кнопка «на весь экран»). Класс, а не Fullscreen API: на iPhone
+   API для элементов нет. position: fixed привязывается к предку с transform/filter/
+   contain, поэтому на время развёртывания обнуляем их у предков карты. */
+.ash-map.ash-map-full {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  z-index: 2000;
+}
+html.ash-map-lock {
+  overflow: hidden;
+  /* без резерва под скроллбар: иначе справа от карты на весь экран остаётся пустая полоса */
+  scrollbar-gutter: auto;
+  & body { overflow: hidden; }
+  & :is(#quartz-root, #quartz-body, .page, .center, article, .markdown-rendered) {
+    transform: none !important;
+    filter: none !important;
+    contain: none !important;
+    will-change: auto !important;
+    backdrop-filter: none !important;
+  }
+}
+/* Общие правила статейных картинок (img { margin: 1rem 0 }, .markdown-rendered img:
+   рамка, margin-inline: auto, display: block) цепляют и слой карты — он сидел на 16px
+   ниже центра. Leaflet сам позиционирует слой через transform. */
+.ash-map img.leaflet-image-layer {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ash-map-fs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
 .ash-map-error {
   padding: 2rem;
   text-align: center;
@@ -1833,7 +1917,8 @@ img.ash-parallax {
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gray);
+  /* --gray на тёмном фоне (#3d3353 на #0c0a13) не читался; --darkgray ≥ 5:1 в обеих темах */
+  color: var(--darkgray);
   margin: 0.4rem 0 1.6rem;
 }
 
@@ -2807,7 +2892,6 @@ html.ash-nav-lock .explorer-content {
   height: 46px;
   border-radius: 50%;
   border: 1px solid var(--ash-gold-line);
-  background: color-mix(in srgb, var(--lightgray) 88%, var(--light));
   color: var(--ash-gold);
   cursor: pointer;
   display: flex;
@@ -2923,7 +3007,8 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     transform: none !important;
   }
   img.ash-parallax { animation: none; }
-  html.ash-js article .markdown-rendered img {
+  /* слой карты Leaflet держится на inline-transform — его не трогаем (как в ash-soft) */
+  html.ash-js article .markdown-rendered img:not(.leaflet-image-layer) {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -2962,6 +3047,10 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     display: block;
     overflow-x: auto;
     contain: inline-size;
+    /* База даёт .table-container > table padding 1.5rem: при width: 100% внутри
+       оставалось на 48px меньше, колонки не влезали и таблица листалась вбок.
+       Без паддинга ячейки переносят текст; широкие таблицы по-прежнему скроллятся */
+    padding: 0;
   }
   .sidebar.left {
     border-right: none;

@@ -179,6 +179,116 @@ try {
     from: '"transform 0.45s var(--ash-ease), visibility 0s"',
     to: 'window.__ashExpUser ? "transform 0.45s var(--ash-ease), visibility 0s" : "none"',
   },
+  /* Карта: дробный zoomSnap (иначе fitBounds округляет вниз до целого zoom и
+     карта занимает полрамки), подсказка для пальцев, кнопка «на весь экран».
+     Развёрнутый режим — класс .ash-map-full (стили в custom.scss), а не
+     Fullscreen API: на iPhone он не работает для элементов, а класс одинаков везде. */
+  {
+    name: "map: fractional zoomSnap/zoomDelta",
+    marker: "zoomSnap: 0.1",
+    from: "      minZoom: -3,\n      maxZoom: 3,\n      zoomControl: true,",
+    to: "      minZoom: -3,\n      maxZoom: 3,\n      zoomSnap: 0.1,\n      zoomDelta: 0.5,\n      zoomControl: true,",
+  },
+  {
+    name: "map: fit bounds remembered for fullscreen refit",
+    marker: "ashFsBounds = bounds",
+    from: "      map.fitBounds(bounds, { animate: false })",
+    to: "      ashFsBounds = bounds\n      map.fitBounds(bounds, { animate: false })",
+  },
+  {
+    name: "map: touch hint + fullscreen button",
+    marker: "ash-map-fs",
+    from: "    var img = new Image()\n    img.onload = function () {\n      var w = img.naturalWidth",
+    to: `    /* Подсказка в markdown написана про мышь; на сенсорных экранах — про пальцы */
+    try {
+      if (matchMedia("(pointer: coarse)").matches) {
+        var hint = document.querySelector(".ash-map-hint")
+        if (hint) hint.textContent = "Тяните карту пальцем, чтобы осмотреть королевство · разведите два пальца — приближение · нажмите на маркер — подробности"
+      }
+    } catch (e) {}
+    var ashFsBounds = null
+    var fsOn = false
+    var fsBtn = null
+    var ashMapMoved = false
+    /* pan:false — иначе invalidateSize сдвигает карту на полразницы размеров */
+    function ashMapFit() {
+      if (!el.isConnected) return
+      /* на время вписывания снимаем maxBounds: иначе moveend от invalidateSize запускает
+         анимированный panInsideBounds, и он доезжает уже после fitBounds — карта съезжает */
+      var mb = map.options.maxBounds
+      if (mb) map.setMaxBounds(null)
+      map.stop()
+      map.invalidateSize({ pan: false })
+      if (ashFsBounds) map.fitBounds(ashFsBounds, { animate: false })
+      if (mb) map.setMaxBounds(mb)
+    }
+    var FS_ICON_ON = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>'
+    var FS_ICON_OFF = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>'
+    function ashMapSetFs(on) {
+      fsOn = on
+      el.classList.toggle("ash-map-full", on)
+      document.documentElement.classList.toggle("ash-map-lock", on)
+      var label = on ? "Свернуть карту" : "Карта на весь экран"
+      fsBtn.setAttribute("aria-label", label)
+      fsBtn.title = label
+      fsBtn.innerHTML = on ? FS_ICON_OFF : FS_ICON_ON
+      ashMapMoved = false
+      ashMapFit()
+    }
+    var FsControl = window.L.Control.extend({
+      options: { position: "topleft" },
+      onAdd: function () {
+        var bar = window.L.DomUtil.create("div", "leaflet-bar leaflet-control ash-map-fs")
+        fsBtn = window.L.DomUtil.create("a", "", bar)
+        fsBtn.href = "#"
+        fsBtn.setAttribute("role", "button")
+        window.L.DomEvent.disableClickPropagation(bar)
+        window.L.DomEvent.on(fsBtn, "click", function (ev) {
+          window.L.DomEvent.preventDefault(ev)
+          ashMapSetFs(!fsOn)
+        })
+        ashMapSetFs(false)
+        return bar
+      },
+    })
+    map.addControl(new FsControl())
+    function ashMapKey(ev) {
+      if (!el.isConnected) { document.removeEventListener("keydown", ashMapKey); return }
+      if (fsOn && ev.key === "Escape") ashMapSetFs(false)
+    }
+    document.addEventListener("keydown", ashMapKey)
+    /* Рамка меняет размер (заставка, раскладка, разворот): вписываем заново, пока
+       пользователь сам не двигал и не зумил карту */
+    var ashMapTouch = function () { ashMapMoved = true }
+    ;["pointerdown", "wheel", "keydown"].forEach(function (t) {
+      el.addEventListener(t, ashMapTouch, { passive: true, capture: true })
+    })
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        if (!el.isConnected) return
+        if (ashMapMoved) map.invalidateSize()
+        else ashMapFit()
+      }).observe(el)
+    }
+    /* SPA-переход из развёрнутой карты (ссылка в попапе): снять блокировку прокрутки */
+    function ashMapNav() {
+      if (el.isConnected) return
+      document.documentElement.classList.remove("ash-map-lock")
+      document.removeEventListener("nav", ashMapNav)
+    }
+    document.addEventListener("nav", ashMapNav)
+    var img = new Image()
+    img.onload = function () {
+      var w = img.naturalWidth`,
+  },
+  {
+    // карта создаётся с центром [0,0]: setMaxBounds сразу запускал анимированный сдвиг внутрь границ,
+    // и он накладывался на fitBounds — карта стояла на 47px левее центра. Вписываем до границ.
+    name: "map: fit before maxBounds",
+    marker: "/*ash-fit-first*/",
+    from: "map.setMaxBounds(bounds.pad(0.2))",
+    to: "/*ash-fit-first*/ map.fitBounds(bounds, { animate: false }); map.setMaxBounds(bounds.pad(0.2))",
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {

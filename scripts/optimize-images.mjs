@@ -87,12 +87,12 @@ for (const file of walk(contentDir)) {
 }
 
 /*
- * WebP companions for the few pictures where JPEG q78 visibly smears fine
- * detail (the interactive map is zoomed, its labels and coastlines matter).
- * Generated from the byte-exact original when it is available, otherwise from
- * the current JPEG, and only rewritten when the source bytes change.
+ * WebP-копии картинок, где JPEG q78 заметно смазывает мелкие детали (карту
+ * увеличивают — подписи и береговые линии важны). Делаются из байт-в-байт
+ * оригинала, если он есть, иначе из текущего JPEG. Пересобираются, когда
+ * меняется исходник или quality.
  */
-const webpTargets = [{ rel: "content/Слоп-пример/Медиа/karta-eldorii.jpg", quality: 82 }]
+const webpTargets = [{ rel: "content/Слоп-пример/Медиа/karta-eldorii.jpg", quality: 60 }]
 
 for (const { rel, quality } of webpTargets) {
   const jpegFile = path.join(root, rel)
@@ -106,7 +106,8 @@ for (const { rel, quality } of webpTargets) {
   const webpFile = path.join(root, webpRel)
   const rec = manifest[webpRel]
 
-  if (rec && rec.sourceHash === sourceHash && fs.existsSync(webpFile)) continue
+  if (rec && rec.sourceHash === sourceHash && rec.quality === quality && fs.existsSync(webpFile))
+    continue
 
   const after = await sharp(source).webp({ quality, effort: 6 }).toBuffer()
   fs.writeFileSync(webpFile, after)

@@ -61,9 +61,9 @@
   },
   "content/Слоп-пример/Медиа/karta-eldorii.webp": {
     "sourceHash": "6ef1570281cb683b9389632c0eb97c5045be98bcc95dabcad8c7e74e912b31fb",
-    "optimizedHash": "d6cd8af14445d81242dfd7db90beaedf3d7399a1af67ba79da2acd046d0f4b3f",
+    "optimizedHash": "b3f9e6dadc55e2a0cf5e3d68cc856b09d411738c815966c38107f555870701f4",
     "bytesBefore": 460205,
-    "bytesAfter": 383994,
-    "quality": 82
+    "bytesAfter": 265658,
+    "quality": 60
   }
 }
