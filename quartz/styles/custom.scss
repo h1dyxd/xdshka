@@ -1731,6 +1731,13 @@ body[data-slug="index"] {
   }
 }
 
+/* Пустой блок обратных ссылок (в конфиге hideWhenEmpty: false) нужен только
+   на титульных (hero-title): на них никто не ссылается. На обычных страницах
+   без ссылок прячем. Метку data-hero-title кладёт SSR — без мигания до JS. */
+body:not(:has(.ash-fx[data-hero-title])) .sidebar.right > .backlinks:not(:has(a)) {
+  display: none;
+}
+
 /* Большой заголовок включается ПАРАМЕТРОМ hero-title: true в свойствах
    markdown-файла (frontmatter): SSR кладёт data-hero-title на .ash-fx,
    клиентский JS вешает класс body.ash-hero-title. Никаких привязок к slug

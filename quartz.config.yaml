@@ -167,6 +167,9 @@ plugins:
         grow: true
   - source: "@quartz-community/backlinks"
     enabled: true
+    options:
+      # блок виден и без ссылок (иначе на титульных его нет: на них никто не ссылается)
+      hideWhenEmpty: false
     layout:
       position: right
       priority: 50
