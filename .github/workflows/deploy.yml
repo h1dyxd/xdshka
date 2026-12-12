@@ -1,11 +1,11 @@
-# Сборка сайта и публикация на GitHub Pages при каждом push в main
+# Сборка сайта и публикация на GitHub Pages при каждом push в v5
 # (в том числе из Obsidian через плагин Git). Образец — docs/hosting.md.
 name: Сайт на GitHub Pages
 
 on:
   push:
     branches:
-      - main
+      - v5
   workflow_dispatch:
 
 permissions:

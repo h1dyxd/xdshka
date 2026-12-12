@@ -11,7 +11,7 @@ configuration:
   analytics:
     provider: plausible
   locale: ru-RU
-  baseUrl: pepel-eldorii.example.com
+  baseUrl: h1dyxd.github.io/xdshka
   ignorePatterns:
     - private
     - templates
