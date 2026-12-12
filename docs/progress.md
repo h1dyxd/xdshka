@@ -2,6 +2,12 @@
 
 Обновляется в конце каждой сессии. Новое — сверху.
 
+## 2026-12-12 — публикация на GitHub и Obsidian Git
+- Репозиторий: `h1dyxd/xdshka` (приватный), ветка `v5`. Там был только шаблон Quartz («Initial commit», `content/` пустая) — присоединён слиянием `-s ours`, push без force. Локально работаем в `v5` (отслеживает `origin/v5`); `perf-polish` больше не нужна.
+- `.github/workflows/deploy.yml`: при push в `v5` — `npm ci` (postinstall применяет патчи) → `npm run build` → GitHub Pages. Проверено на чистом клоне: сборка проходит, 45 страниц. `baseUrl: h1dyxd.github.io/xdshka`.
+- Не сделано: Pages не включён (нужно Settings → Pages → Source: GitHub Actions), а на бесплатном тарифе Pages для приватного репо недоступен — решает пользователь (сделать репо публичным или другой хостинг). Статус запуска на GitHub не проверен: в браузерной панели нет входа в GitHub.
+- Obsidian Git (плагин 2.44.0, пользователь поставил сам): настройки в `content/.obsidian/plugins/obsidian-git/data.json` — commit+push через 5 минут после последней правки, pull при запуске, только файлы хранилища (`limitToVault`). `.obsidian` в `.gitignore`, настройки только локальные. Для коммитов в репо прописано `user.name glebn` / `user.email` gmail (локально, не глобально). Нужен перезапуск Obsidian.
+
 ## 2026-12-12 — тема переименована в «Аурелию»
 - Сделано (коммит `7cc333a`): `@eldoria/ashes-theme` → `@aurelia-wiki/theme` (`aurelia-wiki-theme-1.7.21.tgz`), `@eldoria/footer` → `@aurelia-wiki/footer` (папка `plugins/aurelia-footer`); префикс `ash-`/`--ash-`/`ash*`/`ASH_` → `aurelia-`/`--aurelia-`/`aurelia*`/`AURELIA_` в теме, `custom.scss`, патчах, разметке карты и таймлайна в `content/`. Ключи localStorage новые. Лор демо-кампании «Пепел Эльдории» не тронут. Проверено на 1488: заставка, главная, карта, граф, мобильный проводник; тесты 163/163.
 - Аудит после переименования: скрипты и CSS минифицированы, битых внутренних ссылок нет, бесконечных анимаций в покое нет. Найдено, но пользователь решил НЕ применять:

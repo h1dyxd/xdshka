@@ -28,3 +28,5 @@
 - **Загрузчик Quartz понимает npm-плагин только как `@scope/имя`** (`parsePluginSource` в `quartz/plugins/loader/gitLoader.ts`, `parseGitSource` в `quartz/cli/plugin-data.js`). Имя без scope падает с «Cannot parse plugin source». Своим пакетам давать scope, движок не править.
 - **Колёсико над графом его масштабирует.** Листаешь страницу колёсиком и курсор оказался над графом — узлы сжимаются к курсору, похоже на баг вёрстки. Листать с курсором в стороне от графа.
 - **Переименование префикса в теме затрагивает и патчи графа** (`__aureliaGraph*` в `graphPatches`). После такой правки восстановить `node_modules/@quartz-community/graph/dist/*.perf-backup` и перепатчить, иначе WARN.
+- **Obsidian Git коммитит и пушит сам** (через 5 минут после правки). Незакоммиченные правки в `content/` уйдут на GitHub автоматически; код вне `content/` он не трогает (`limitToVault`), но пушит всю ветку — локальные коммиты тоже уйдут.
+- **Сборка пишет «Skipping npm package @aurelia-wiki/…: no dist/index.d.ts» и «plugin index with 0 plugins».** На результат не влияет: плагины берутся по `source` из конфига, футер и тема в сборке есть.
