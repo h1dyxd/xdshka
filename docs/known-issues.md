@@ -30,3 +30,5 @@
 - **Переименование префикса в теме затрагивает и патчи графа** (`__aureliaGraph*` в `graphPatches`). После такой правки восстановить `node_modules/@quartz-community/graph/dist/*.perf-backup` и перепатчить, иначе WARN.
 - **Obsidian Git коммитит и пушит сам** (через 5 минут после правки). Незакоммиченные правки в `content/` уйдут на GitHub автоматически; код вне `content/` он не трогает (`limitToVault`), но пушит всю ветку — локальные коммиты тоже уйдут.
 - **Сборка пишет «Skipping npm package @aurelia-wiki/…: no dist/index.d.ts» и «plugin index with 0 plugins».** На результат не влияет: плагины берутся по `source` из конфига, футер и тема в сборке есть.
+- **Сайт на GitHub Pages лежит в подпапке `/xdshka/`, локально — в корне.** Пути вида `../static/…` в CSS и склейка `basepath` с `../` в JS локально работают, а на Pages дают 404. Проверять пути на живом сайте; в CSS — относительно самого `index.css` (`static/fonts/…`).
+- **Бит исполнения `quartz/bootstrap-cli.mjs`** (100755) нужен Linux-сборке на GitHub, иначе `npx quartz` падает с кодом 127. На Windows git его не видит, поэтому в репо выставлено `core.filemode false` — иначе `git add -A` сбрасывал бит.
