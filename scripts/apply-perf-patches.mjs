@@ -289,6 +289,14 @@ try {
     from: "map.setMaxBounds(bounds.pad(0.2))",
     to: "/*aurelia-fit-first*/ map.fitBounds(bounds, { animate: false }); map.setMaxBounds(bounds.pad(0.2))",
   },
+  {
+    // На GitHub Pages сайт в подпапке (data-basepath="/xdshka"): тема клеила basepath с "../"
+    // и получала "/xdshkastatic/…" и пути мимо подпапки. Есть basepath — это уже корень сайта.
+    name: "base path: site root when deployed in a subfolder",
+    marker: "/*aurelia-base-root*/",
+    from: '  return base + "../".repeat(Math.max(0, slug.split("/").length - 1))',
+    to: '  /*aurelia-base-root*/ if (base) return base.endsWith("/") ? base : base + "/"\n  return "../".repeat(Math.max(0, slug.split("/").length - 1))',
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
