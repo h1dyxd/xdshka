@@ -25,3 +25,6 @@
 - **Параллельные воркеры и `git stash`:** воркер сделал `git stash`/`pop` для проверки prettier, пока второй правил тот же файл. Обошлось, но при параллельной работе git-команды, меняющие рабочее дерево, запрещены.
 - **`baseUrl` в `quartz.config.yaml` — заглушка `pepel-eldorii.example.com`:** `og:image` и канонические ссылки указывают на несуществующий домен.
 - **`position: fixed; inset: 0` не закрывает резерв под скроллбар:** при `scrollbar-gutter: stable` и `overflow: hidden` справа остаётся пустая полоса ~10px. На время карты на весь экран `html.aurelia-map-lock` ставит `scrollbar-gutter: auto`. Ширину развёрнутого блока сверять с `innerWidth`, а не на глаз.
+- **Загрузчик Quartz понимает npm-плагин только как `@scope/имя`** (`parsePluginSource` в `quartz/plugins/loader/gitLoader.ts`, `parseGitSource` в `quartz/cli/plugin-data.js`). Имя без scope падает с «Cannot parse plugin source». Своим пакетам давать scope, движок не править.
+- **Колёсико над графом его масштабирует.** Листаешь страницу колёсиком и курсор оказался над графом — узлы сжимаются к курсору, похоже на баг вёрстки. Листать с курсором в стороне от графа.
+- **Переименование префикса в теме затрагивает и патчи графа** (`__aureliaGraph*` в `graphPatches`). После такой правки восстановить `node_modules/@quartz-community/graph/dist/*.perf-backup` и перепатчить, иначе WARN.
