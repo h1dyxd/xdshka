@@ -1,0 +1,50 @@
+# Сборка сайта и публикация на GitHub Pages при каждом push в main
+# (в том числе из Obsidian через плагин Git). Образец — docs/hosting.md.
+name: Сайт на GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # даты создания и правки страниц берутся из истории git
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      # postinstall применяет патчи темы и графа (scripts/apply-perf-patches.mjs)
+      - name: Зависимости
+        run: npm ci
+      - name: Сборка
+        run: npm run build
+      - name: Выгрузка сайта
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Публикация на GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
