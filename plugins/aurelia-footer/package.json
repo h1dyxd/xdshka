@@ -1,7 +1,7 @@
 {
-  "name": "@eldoria/footer",
+  "name": "@aurelia-wiki/footer",
   "version": "1.0.0",
-  "description": "Футер кампании «Пепел Эльдории» — заменяет стандартный «Создано с помощью Quartz».",
+  "description": "Футер вики «Аурелия» — заменяет стандартный «Создано с помощью Quartz».",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -10,8 +10,8 @@
     "./package.json": "./package.json"
   },
   "quartz": {
-    "name": "eldoria-footer",
-    "displayName": "Футер кампании «Пепел Эльдории»",
+    "name": "aurelia-footer",
+    "displayName": "Футер вики «Аурелия»",
     "category": "component",
     "version": "1.0.0",
     "quartzVersion": ">=5.0.0",

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════
-//  ПЕПЕЛ ЭЛЬДОРИИ — премиальная dark-fantasy тема для D&D-кампаний
+//  АУРЕЛИЯ — премиальная dark-fantasy тема для D&D-кампаний
 //  Quartz v5 · custom.scss · шрифты: Ruslan Display / Cormorant / Literata
 //  Светлая тема = «старый пергамент», тёмная = «ночь у очага»
 // ═══════════════════════════════════════════════════════════════════════
@@ -9,24 +9,24 @@
 
 /* ─────────────────────────── Токены дизайна ─────────────────────────── */
 :root {
-  --ash-gold: #d8a83e;
-  --ash-gold-soft: rgba(216, 168, 62, 0.16);
-  --ash-gold-line: rgba(216, 168, 62, 0.3);
-  --ash-violet: #8a6fd1;
-  --ash-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ash-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ash-dur-fast: 0.18s;
-  --ash-dur: 0.35s;
-  --ash-dur-slow: 0.7s;
-  --ash-panel: color-mix(in srgb, var(--lightgray) 72%, transparent);
-  --ash-card: color-mix(in srgb, var(--lightgray) 88%, var(--light));
+  --aurelia-gold: #d8a83e;
+  --aurelia-gold-soft: rgba(216, 168, 62, 0.16);
+  --aurelia-gold-line: rgba(216, 168, 62, 0.3);
+  --aurelia-violet: #8a6fd1;
+  --aurelia-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --aurelia-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --aurelia-dur-fast: 0.18s;
+  --aurelia-dur: 0.35s;
+  --aurelia-dur-slow: 0.7s;
+  --aurelia-panel: color-mix(in srgb, var(--lightgray) 72%, transparent);
+  --aurelia-card: color-mix(in srgb, var(--lightgray) 88%, var(--light));
   /* Полностью непрозрачная подложка кнопок: под ними может оказаться
      текст статьи (фиксированные элементы при скролле) — просвечивать
      не должно. */
-  --ash-card-solid: color-mix(in srgb, var(--lightgray) 92%, var(--light));
-  --ash-ink: var(--darkgray);
-  --ash-heading: var(--dark);
-  --ash-radius: 14px;
+  --aurelia-card-solid: color-mix(in srgb, var(--lightgray) 92%, var(--light));
+  --aurelia-ink: var(--darkgray);
+  --aurelia-heading: var(--dark);
+  --aurelia-radius: 14px;
   /* ── ТЕНИ: КОРОТКИЕ РАДИУСЫ (производительность) ──────────────────────
      Размытие тени — самая дорогая часть растеризации при прокрутке: чем
      больше радиус блюра, тем больше пикселей браузер пересчитывает при
@@ -35,18 +35,18 @@
      вдвое (509мс → 305мс растеризации). Поэтому радиусы укорочены в
      2–2.5 раза — визуально тень читается так же (она и так мягкая), но
      стоит втрое дешевле. */
-  --ash-shadow-sm: 0 1px 1px rgba(12, 8, 4, 0.14);
-  --ash-shadow-lg: 0 4px 10px -4px rgba(8, 5, 2, 0.5);
-  --ash-orbit: 0.65s;
+  --aurelia-shadow-sm: 0 1px 1px rgba(12, 8, 4, 0.14);
+  --aurelia-shadow-lg: 0 4px 10px -4px rgba(8, 5, 2, 0.5);
+  --aurelia-orbit: 0.65s;
 }
 
 :root[saved-theme="dark"] {
-  --ash-gold: #dcae47;
-  --ash-gold-soft: rgba(220, 174, 71, 0.1);
-  --ash-gold-line: rgba(220, 174, 71, 0.26);
-  --ash-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.55);
-  --ash-shadow-lg: 0 4px 12px -5px rgba(0, 0, 0, 0.7);
-  --ash-card-solid: color-mix(in srgb, var(--lightgray) 94%, var(--light));
+  --aurelia-gold: #dcae47;
+  --aurelia-gold-soft: rgba(220, 174, 71, 0.1);
+  --aurelia-gold-line: rgba(220, 174, 71, 0.26);
+  --aurelia-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.55);
+  --aurelia-shadow-lg: 0 4px 12px -5px rgba(0, 0, 0, 0.7);
+  --aurelia-card-solid: color-mix(in srgb, var(--lightgray) 94%, var(--light));
 }
 
 /* ─────────────────────────── Фон: глубины мира ──────────────────────── */
@@ -67,16 +67,16 @@ html {
 }
 
 body {
-  color: var(--ash-ink);
+  color: var(--aurelia-ink);
   background: var(--light);
-  transition: background-color 0.5s var(--ash-ease), color 0.5s var(--ash-ease);
+  transition: background-color 0.5s var(--aurelia-ease), color 0.5s var(--aurelia-ease);
   min-height: 100vh;
 }
 
 /* Плавное затухание радиального градиента: вместо «цвет → transparent»
    (две точки дают видимые ступени на тёмном фоне) — 7 точек с убывающей
    альфой того же цвета. $c — любой CSS-цвет (в т.ч. с var()), $n — радиус в %. */
-@function ash-fade($c, $n) {
+@function aurelia-fade($c, $n) {
   $alphas: 100, 70, 45, 25, 10, 3;
   $pos: 0, 17, 33, 50, 67, 83;
   $stops: ();
@@ -89,7 +89,7 @@ body {
 }
 
 /* Дизеринг: монохромный шум поверх градиентов ломает бандинг */
-$ash-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.012'/%3E%3C/svg%3E") 0 0 / 160px 160px;
+$aurelia-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.012'/%3E%3C/svg%3E") 0 0 / 160px 160px;
 
 /* Градиенты — отдельным fixed-слоем: растеризуются один раз, а не на каждом кадре
    скролла (fixed-фон на самом body без GPU перерисовывался целиком). */
@@ -100,17 +100,17 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    $ash-dither,
-    radial-gradient(1100px 720px at 88% -12%, ash-fade(color-mix(in srgb, var(--ash-violet) 9%, transparent), 62)),
-    radial-gradient(900px 640px at -8% 108%, ash-fade(var(--ash-gold-soft), 58));
+    $aurelia-dither,
+    radial-gradient(1100px 720px at 88% -12%, aurelia-fade(color-mix(in srgb, var(--aurelia-violet) 9%, transparent), 62)),
+    radial-gradient(900px 640px at -8% 108%, aurelia-fade(var(--aurelia-gold-soft), 58));
 }
 
 :root[saved-theme="dark"] body::before {
   background:
-    $ash-dither,
-    radial-gradient(1200px 760px at 88% -12%, ash-fade(rgba(138, 111, 209, 0.1), 62)),
-    radial-gradient(960px 680px at -8% 112%, ash-fade(rgba(220, 174, 71, 0.07), 58)),
-    radial-gradient(760px 520px at 50% 120%, ash-fade(rgba(60, 40, 90, 0.18), 70));
+    $aurelia-dither,
+    radial-gradient(1200px 760px at 88% -12%, aurelia-fade(rgba(138, 111, 209, 0.1), 62)),
+    radial-gradient(960px 680px at -8% 112%, aurelia-fade(rgba(220, 174, 71, 0.07), 58)),
+    radial-gradient(760px 520px at 50% 120%, aurelia-fade(rgba(60, 40, 90, 0.18), 70));
 }
 
 /* Зерно плёнки поверх всего — тонкая кинематографичная плёнка.
@@ -128,52 +128,52 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Без GPU (класс ash-soft ставит скрипт темы, см. scripts/apply-perf-patches.mjs):
+/* Без GPU (класс aurelia-soft ставит скрипт темы, см. scripts/apply-perf-patches.mjs):
    полноэкранные fixed-слои и граф (WebGL) — самое дорогое для софтверного рендера. */
-html.ash-soft body::before,
-html.ash-soft body::after,
-html.ash-soft .sidebar.right > .graph {
+html.aurelia-soft body::before,
+html.aurelia-soft body::after,
+html.aurelia-soft .sidebar.right > .graph {
   display: none;
 }
 
-/* ash-soft: минимум движения, страница видна сразу. Предскрытие reveal
+/* aurelia-soft: минимум движения, страница видна сразу. Предскрытие reveal
    снимаем так же, как в prefers-reduced-motion (иначе контент останется
    opacity:0), анимации выключаем, тяжёлые эффекты — убираем. */
-html.ash-soft {
-  & [data-ash-reveal],
-  &.ash-js article .markdown-rendered > *:not(p:has(img)):not(.ash-map),
-  &.ash-js li.section-li,
-  &.ash-js .backlinks li,
-  &.ash-js li.ash-chronicle-item,
-  &.ash-js .sidebar.right > .toc,
-  &.ash-js .sidebar.right > .backlinks,
-  &.ash-js .sidebar.right > .graph,
-  &.ash-js .sidebar.right > .ash-music,
+html.aurelia-soft {
+  & [data-aurelia-reveal],
+  &.aurelia-js article .markdown-rendered > *:not(p:has(img)):not(.aurelia-map),
+  &.aurelia-js li.section-li,
+  &.aurelia-js .backlinks li,
+  &.aurelia-js li.aurelia-chronicle-item,
+  &.aurelia-js .sidebar.right > .toc,
+  &.aurelia-js .sidebar.right > .backlinks,
+  &.aurelia-js .sidebar.right > .graph,
+  &.aurelia-js .sidebar.right > .aurelia-music,
   /* те же исключения, что у предскрытия картинок: inline-transform тайлов Leaflet не трогаем */
-  &.ash-js body:not([data-slug="index"]) article .markdown-rendered img:not(.ash-parallax):not(.leaflet-image-layer) {
+  &.aurelia-js body:not([data-slug="index"]) article .markdown-rendered img:not(.aurelia-parallax):not(.leaflet-image-layer) {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  & body.ash-hero-title .center h1.article-title,
-  & img.ash-parallax,
-  & .ash-map-marker .ring,
-  & .ash-gate-glow {
+  & body.aurelia-hero-title .center h1.article-title,
+  & img.aurelia-parallax,
+  & .aurelia-map-marker .ring,
+  & .aurelia-gate-glow {
     animation: none !important;
   }
-  & img.ash-parallax { will-change: auto; }
-  & .ash-gate-glow { opacity: 0.65; }
-  & .ash-gate-p1 { filter: none; }
-  & .ash-gate-phrase { filter: none; transition: opacity 0.4s linear; }
-  & .ash-gate-stage.ash-exit { filter: none; }
-  & .ash-tilt { transform-style: flat; will-change: auto; }
+  & img.aurelia-parallax { will-change: auto; }
+  & .aurelia-gate-glow { opacity: 0.65; }
+  & .aurelia-gate-p1 { filter: none; }
+  & .aurelia-gate-phrase { filter: none; transition: opacity 0.4s linear; }
+  & .aurelia-gate-stage.aurelia-exit { filter: none; }
+  & .aurelia-tilt { transform-style: flat; will-change: auto; }
   & .search-container,
   & .graph > .global-graph-outer { backdrop-filter: none; }
 }
 
 /* ─────────────────────────── Выделение и скроллбар ──────────────────── */
 ::selection {
-  background: color-mix(in srgb, var(--ash-gold) 32%, transparent);
+  background: color-mix(in srgb, var(--aurelia-gold) 32%, transparent);
   color: var(--dark);
 }
 
@@ -184,7 +184,7 @@ html.ash-soft {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--ash-gold) 55%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--aurelia-gold) 55%, transparent) transparent;
 }
 ::-webkit-scrollbar {
   width: 10px;
@@ -194,13 +194,13 @@ html.ash-soft {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ash-gold) 62%, transparent), color-mix(in srgb, var(--ash-gold) 30%, transparent));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--aurelia-gold) 62%, transparent), color-mix(in srgb, var(--aurelia-gold) 30%, transparent));
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 55%, transparent));
+  background: linear-gradient(180deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 55%, transparent));
   background-clip: content-box;
   border: 2px solid transparent;
 }
@@ -214,10 +214,10 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--headerFont);
-  color: var(--ash-heading);
+  color: var(--aurelia-heading);
   letter-spacing: 0.015em;
   text-wrap: balance;
-  transition: color 0.4s var(--ash-ease);
+  transition: color 0.4s var(--aurelia-ease);
 }
 
 h1 { font-size: 2.35rem; font-weight: 700; line-height: 1.2; }
@@ -233,7 +233,7 @@ h4, h5, h6 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em
   height: 3px;
   margin-bottom: 0.7rem;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 20%, transparent));
+  background: linear-gradient(90deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 20%, transparent));
 }
 .markdown-rendered h3::before {
   content: "";
@@ -243,10 +243,10 @@ h4, h5, h6 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em
   margin: 0 0.65rem 0.28rem 0;
   border-radius: 2px;
   vertical-align: middle;
-  background: linear-gradient(90deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 25%, transparent));
+  background: linear-gradient(90deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 25%, transparent));
 }
 
-strong { font-weight: 700; color: var(--ash-heading); }
+strong { font-weight: 700; color: var(--aurelia-heading); }
 
 /* Заголовок страницы — «гримуар» */
 h1.article-title {
@@ -262,7 +262,7 @@ h1.article-title {
     width: 86px;
     height: 3px;
     border-radius: 2px;
-    background: linear-gradient(90deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 8%, transparent));
+    background: linear-gradient(90deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 8%, transparent));
   }
 }
 
@@ -271,7 +271,7 @@ a {
   text-decoration: none;
   color: var(--secondary);
   font-weight: 500;
-  transition: color 0.25s var(--ash-ease);
+  transition: color 0.25s var(--aurelia-ease);
   &:hover { color: var(--tertiary); }
 
   &.internal {
@@ -282,7 +282,7 @@ a {
     background-size: 0% 1.5px;
     background-position: 0 96%;
     background-repeat: no-repeat;
-    transition: background-size 0.4s var(--ash-ease), color 0.25s var(--ash-ease);
+    transition: background-size 0.4s var(--aurelia-ease), color 0.25s var(--aurelia-ease);
     text-decoration: none;
 
     &:hover { background-size: 100% 1.5px; }
@@ -294,7 +294,7 @@ a {
       &:hover { opacity: 0.8; }
     }
     &.tag-link {
-      &::before { content: "✦ "; font-size: 0.8em; color: var(--ash-gold); }
+      &::before { content: "✦ "; font-size: 0.8em; color: var(--aurelia-gold); }
     }
     &:has(> img) { background-image: none; }
   }
@@ -309,8 +309,8 @@ a {
   font-size: 3.6em;
   line-height: 0.82;
   padding: 0.06em 0.14em 0 0;
-  color: var(--ash-gold);
-  text-shadow: 0 2px 12px color-mix(in srgb, var(--ash-gold) 30%, transparent);
+  color: var(--aurelia-gold);
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
 }
 
 /* ── Списки ── */
@@ -325,46 +325,46 @@ a {
     left: 0;
     top: 0.04em;
     font-size: 0.58em;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     opacity: 0.85;
   }
 }
 .markdown-rendered ul ul > li::before { content: "◇"; font-size: 0.5em; }
-.markdown-rendered ol { counter-reset: ash-li; list-style: none; padding-left: 0.2rem; }
+.markdown-rendered ol { counter-reset: aurelia-li; list-style: none; padding-left: 0.2rem; }
 /* :not(...) — записи хроники и компакт-ленты исключены: у них свои печати,
    ромбики и геометрия; счётчик списков рисовал «1.» в левом верхнем углу
    и перекрывал padding (дата ленты наезжала на ромбик) */
-.markdown-rendered ol > li:not(.ash-chronicle-item):not(.ash-timeline-item) {
-  counter-increment: ash-li;
+.markdown-rendered ol > li:not(.aurelia-chronicle-item):not(.aurelia-timeline-item) {
+  counter-increment: aurelia-li;
   position: relative;
   padding-left: 1.7rem;
   margin: 0.32rem 0;
   &::before {
     /* Простой золотой номер — квадратик-плашка с рамкой убран (выглядел
        как случайный артефакт, особенно рядом с кнопками) */
-    content: counter(ash-li) ".";
+    content: counter(aurelia-li) ".";
     position: absolute;
     left: 0;
     top: 0.06em;
     font-family: var(--headerFont);
     font-size: 1rem;
     font-weight: 700;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
   }
 }
 
 /* ── Цитаты ── */
 .markdown-rendered blockquote:not(.callout) {
   border: none;
-  border-left: 3px solid var(--ash-gold);
+  border-left: 3px solid var(--aurelia-gold);
   margin: 1.6rem 0;
   padding: 0.3rem 0 0.3rem 1.4rem;
   font-family: var(--headerFont);
   font-style: italic;
   font-size: 1.18rem;
   line-height: 1.6;
-  color: var(--ash-heading);
-  background: linear-gradient(90deg, var(--ash-gold-soft), transparent 70%);
+  color: var(--aurelia-heading);
+  background: linear-gradient(90deg, var(--aurelia-gold-soft), transparent 70%);
   border-radius: 0 10px 10px 0;
   position: relative;
 }
@@ -375,7 +375,7 @@ hr {
   height: 1px;
   margin: 2.4rem auto;
   position: relative;
-  background: linear-gradient(90deg, transparent, var(--ash-gold-line) 18%, var(--ash-gold-line) 82%, transparent);
+  background: linear-gradient(90deg, transparent, var(--aurelia-gold-line) 18%, var(--aurelia-gold-line) 82%, transparent);
   overflow: visible;
   &::after {
     content: "❖";
@@ -383,7 +383,7 @@ hr {
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     background: var(--light);
     padding: 0 0.7rem;
     font-size: 0.8rem;
@@ -400,10 +400,10 @@ hr {
   border-spacing: 0;
   width: 100%;
   margin: 1.6rem 0;
-  border: 1px solid var(--ash-gold-line);
-  border-radius: var(--ash-radius);
+  border: 1px solid var(--aurelia-gold-line);
+  border-radius: var(--aurelia-radius);
   overflow: hidden;
-  box-shadow: var(--ash-shadow-sm);
+  box-shadow: var(--aurelia-shadow-sm);
 }
 .markdown-rendered thead th {
   font-family: var(--headerFont);
@@ -411,9 +411,9 @@ hr {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   font-size: 0.82rem;
-  color: var(--ash-heading);
-  background: linear-gradient(180deg, var(--ash-gold-soft), transparent);
-  border-bottom: 1px solid var(--ash-gold-line);
+  color: var(--aurelia-heading);
+  background: linear-gradient(180deg, var(--aurelia-gold-soft), transparent);
+  border-bottom: 1px solid var(--aurelia-gold-line);
   padding: 0.7rem 1rem;
   text-align: left;
 }
@@ -423,27 +423,27 @@ hr {
 }
 .markdown-rendered tbody tr:last-child td { border-bottom: none; }
 .markdown-rendered tbody tr {
-  transition: background 0.25s var(--ash-ease);
-  &:hover { background: var(--ash-gold-soft); }
+  transition: background 0.25s var(--aurelia-ease);
+  &:hover { background: var(--aurelia-gold-soft); }
 }
 
 /* ── Код ── */
 pre {
-  border: 1px solid var(--ash-gold-line) !important;
-  border-radius: var(--ash-radius) !important;
+  border: 1px solid var(--aurelia-gold-line) !important;
+  border-radius: var(--aurelia-radius) !important;
   background: color-mix(in srgb, var(--lightgray) 55%, var(--light)) !important;
-  box-shadow: var(--ash-shadow-sm);
+  box-shadow: var(--aurelia-shadow-sm);
 }
 code {
   font-family: var(--codeFont);
   font-size: 0.88em;
 }
 :not(pre) > code {
-  background: var(--ash-gold-soft);
+  background: var(--aurelia-gold-soft);
   color: color-mix(in srgb, var(--secondary) 80%, var(--dark));
   padding: 0.12rem 0.38rem;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 18%, transparent);
 }
 
 /* ── Изображения ── */
@@ -460,8 +460,8 @@ code {
   margin-inline: auto;
   max-width: 100%;
   box-sizing: border-box;
-  border-radius: var(--ash-radius);
-  border: 1px solid var(--ash-gold-line);
+  border-radius: var(--aurelia-radius);
+  border: 1px solid var(--aurelia-gold-line);
   box-shadow: 0 2px 6px rgba(8, 5, 2, 0.35);
 }
 /* РАЗМЕР ИЗ MARKDOWN УВАЖАЕТСЯ: Obsidian-embed ![[img|300]] даёт атрибут
@@ -483,27 +483,27 @@ code {
 }
 
 /* ── Автоматическое появление изображений ──
-   html.ash-js ставится скриптом темы в <head> ДО парсинга body, поэтому
+   html.aurelia-js ставится скриптом темы в <head> ДО парсинга body, поэтому
    скрытое состояние картинок применяется к самой первой отрисовке.
    Раньше картинки успевали отрисоваться видимыми до скрывающего класса,
    и transition появления никогда не проигрывался. Дальше скрипт вешает
-   .ash-img-in при попадании в экран — и переход 0 → 1 реально виден.
+   .aurelia-img-in при попадании в экран — и переход 0 → 1 реально виден.
    Без JS ничего не скрывается; hero на главной исключён (свой параллакс). */
-html.ash-js body:not([data-slug="index"]) article .markdown-rendered img:not(.ash-parallax):not(.leaflet-image-layer) {
+html.aurelia-js body:not([data-slug="index"]) article .markdown-rendered img:not(.aurelia-parallax):not(.leaflet-image-layer) {
   opacity: 0;
   transform: translateY(12px) scale(1.02);
-  transition: opacity 0.75s var(--ash-ease), transform 0.75s var(--ash-ease);
+  transition: opacity 0.75s var(--aurelia-ease), transform 0.75s var(--aurelia-ease);
   /* will-change не ставим: появление одноразовое, а каждый will-change
      резервирует GPU-память под отдельный слой на всё время жизни страницы */
 }
-html.ash-js body:not([data-slug="index"]) article .markdown-rendered img.ash-img-in:not(.leaflet-image-layer) {
+html.aurelia-js body:not([data-slug="index"]) article .markdown-rendered img.aurelia-img-in:not(.leaflet-image-layer) {
   opacity: 1;
   transform: none;
 }
 
 /* Плашка для сломанных изображений (файл удалён/не скопирован) —
    вместо крошечной «точки» показываем понятную заглушку с именем файла */
-.ash-img-broken {
+.aurelia-img-broken {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -512,19 +512,19 @@ html.ash-js body:not([data-slug="index"]) article .markdown-rendered img.ash-img
   min-height: 104px;
   margin: 1.1rem 0;
   padding: 1rem 1.4rem;
-  border: 1px dashed color-mix(in srgb, var(--ash-gold) 45%, transparent);
-  border-radius: var(--ash-radius);
+  border: 1px dashed color-mix(in srgb, var(--aurelia-gold) 45%, transparent);
+  border-radius: var(--aurelia-radius);
   background:
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ash-gold) 3%, transparent) 0 10px, transparent 10px 20px),
-    var(--ash-card);
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--aurelia-gold) 3%, transparent) 0 10px, transparent 10px 20px),
+    var(--aurelia-card);
   text-align: center;
 }
-.ash-img-broken-mark {
+.aurelia-img-broken-mark {
   font-size: 1.05rem;
-  color: var(--ash-gold);
+  color: var(--aurelia-gold);
   line-height: 1;
 }
-.ash-img-broken-text {
+.aurelia-img-broken-text {
   font-family: var(--headerFont);
   font-size: 0.78rem;
   font-weight: 600;
@@ -532,7 +532,7 @@ html.ash-js body:not([data-slug="index"]) article .markdown-rendered img.ash-img
   text-transform: uppercase;
   color: var(--gray);
 }
-.ash-img-broken-name {
+.aurelia-img-broken-name {
   font-family: var(--codeFont);
   font-size: 0.72rem;
   color: var(--secondary);
@@ -554,7 +554,7 @@ html.ash-js body:not([data-slug="index"]) article .markdown-rendered img.ash-img
 .sidebar.left {
   background: transparent;
   border-right: none;
-  transition: background 0.4s var(--ash-ease), box-shadow 0.4s var(--ash-ease);
+  transition: background 0.4s var(--aurelia-ease), box-shadow 0.4s var(--aurelia-ease);
 }
 
 /* Логотип кампании */
@@ -564,12 +564,12 @@ h2.page-title {
   line-height: 1.35;
   letter-spacing: 0.03em;
   font-weight: 400;
-  background: linear-gradient(100deg, var(--ash-gold) 10%, color-mix(in srgb, var(--ash-gold) 62%, var(--dark)) 45%, var(--ash-gold) 90%);
+  background: linear-gradient(100deg, var(--aurelia-gold) 10%, color-mix(in srgb, var(--aurelia-gold) 62%, var(--dark)) 45%, var(--aurelia-gold) 90%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  transition: background-position 1.2s var(--ash-ease);
+  transition: background-position 1.2s var(--aurelia-ease);
   &:hover { background-position: 100% 0; }
 }
 h2.page-title::after {
@@ -578,7 +578,7 @@ h2.page-title::after {
   width: 54px;
   height: 2px;
   margin-top: 0.55rem;
-  background: linear-gradient(90deg, var(--ash-gold), transparent);
+  background: linear-gradient(90deg, var(--aurelia-gold), transparent);
 }
 
 /* ── Тулбар (десктоп): все кнопки в одну линию ──
@@ -640,8 +640,8 @@ h2.page-title::after {
 /* Поисковая иконка — stroke-иконка: красим в золото, как fill у соседей */
 .search-button svg .search-path,
 .search-button svg path {
-  stroke: var(--ash-gold);
-  transition: stroke 0.3s var(--ash-ease);
+  stroke: var(--aurelia-gold);
+  transition: stroke 0.3s var(--aurelia-ease);
 }
 .search-button:hover svg .search-path,
 .search-button:hover svg path {
@@ -661,19 +661,19 @@ h2.page-title::after {
 
 /* Кнопки панели: поиск / тема / режим чтения */
 .darkmode, .readermode, .search-button {
-  border: 1px solid var(--ash-gold-line) !important;
+  border: 1px solid var(--aurelia-gold-line) !important;
   border-radius: 999px !important;
-  background: var(--ash-card) !important;
-  color: var(--ash-gold) !important;
-  transition: transform 0.35s var(--ash-ease), box-shadow 0.3s var(--ash-ease), border-color 0.3s var(--ash-ease), color 0.3s !important;
-  box-shadow: var(--ash-shadow-sm);
+  background: var(--aurelia-card) !important;
+  color: var(--aurelia-gold) !important;
+  transition: transform 0.35s var(--aurelia-ease), box-shadow 0.3s var(--aurelia-ease), border-color 0.3s var(--aurelia-ease), color 0.3s !important;
+  box-shadow: var(--aurelia-shadow-sm);
   &:hover {
     color: var(--dark) !important;
-    border-color: var(--ash-gold) !important;
-    box-shadow: 0 0 0 4px var(--ash-gold-soft), 0 6px 18px -6px rgba(216, 168, 62, 0.45);
+    border-color: var(--aurelia-gold) !important;
+    box-shadow: 0 0 0 4px var(--aurelia-gold-soft), 0 6px 18px -6px rgba(216, 168, 62, 0.45);
     svg { fill: var(--dark); }
   }
-  svg { fill: var(--ash-gold); transition: fill 0.3s; }
+  svg { fill: var(--aurelia-gold); transition: fill 0.3s; }
   &:active { transform: scale(0.97); }
 }
 /* Поиск — фон как у панели проводника (стеклянный градиент), как просили */
@@ -688,24 +688,24 @@ h2.page-title::after {
    НЕПРОЗРАЧНУЮ карточную подложку — она читается на любом фоне, а
    стеклянность остаётся только у крупных панелей. */
 /* Кнопки тулбара — ЦЕЛЬНЫЙ фон (без просвечивания текста под ними).
-   Плеер (.ash-music и его кнопки) сюда НЕ входит: у него собственная
+   Плеер (.aurelia-music и его кнопки) сюда НЕ входит: у него собственная
    стеклянная группа с градиентом — её не трогаем, чтобы не потерять
    вид «капсулы». */
 .search-button,
 .darkmode,
 .readermode,
-.ash-top,
+.aurelia-top,
 .explorer .mobile-explorer {
-  background-color: var(--ash-card-solid, var(--light)) !important;
+  background-color: var(--aurelia-card-solid, var(--light)) !important;
 }
 /* ПК: поиск и медиа-кнопки были СВЕТЛЕЕ соседей (у поиска сверху лежал
    светлый блик, у плеера — свой градиент). Приводим к тому же ровному
    тону, что у кнопок темы/чтения — БЕЗ бликов и стекла: пользователь
    попросил не делать «frutiger aero», только одинаковый цвет. */
 .search-button,
-.ash-music,
-.ash-music button {
-  background-color: var(--ash-card-solid, var(--light)) !important;
+.aurelia-music,
+.aurelia-music button {
+  background-color: var(--aurelia-card-solid, var(--light)) !important;
   background-image: none !important;
 }
 /* ВАЖНО: кнопку-заголовок проводника (.desktop-explorer) сюда НЕ включать.
@@ -717,7 +717,7 @@ h2.page-title::after {
 .search-button {
   background-image: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 58%) !important;
 }
-.ash-mag { transition: none !important; transform: translate(var(--mx, 0px), var(--my, 0px)); }
+.aurelia-mag { transition: none !important; transform: translate(var(--mx, 0px), var(--my, 0px)); }
 
 /* ─────────────────────────── Проводник (как в Obsidian) ─────────────────── */
 /* Карточка-панель: обнимает содержимое по размеру, деликатная, стеклянная */
@@ -725,17 +725,17 @@ h2.page-title::after {
   @media all and not ($mobile) {
     margin-top: 0.7rem;
     padding: 0.95rem 1rem 1.05rem;
-    border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--aurelia-gold) 15%, transparent);
     border-radius: 16px;
     background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
-    box-shadow: var(--ash-shadow-sm);
+    box-shadow: var(--aurelia-shadow-sm);
     /* backdrop-filter убран: панель стоит над ровным фоном, блюрить нечего,
        а blur держал GPU занятым при каждом скролле */
     /* max-height в transition — для аккордеона: JS ставит инлайн-кеп и
        анимирует его синхронно с контентом (фон едет вместе с содержимым) */
-    transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease), max-height 0.5s var(--ash-ease);
+    transition: border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease), max-height 0.5s var(--aurelia-ease);
     &:hover {
-      border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+      border-color: color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
     }
   }
 }
@@ -751,11 +751,11 @@ button.desktop-explorer {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     margin: 0;
-    transition: color 0.25s var(--ash-ease);
+    transition: color 0.25s var(--aurelia-ease);
   }
-  & .fold { color: var(--ash-gold); opacity: 0.75; }
+  & .fold { color: var(--aurelia-gold); opacity: 0.75; }
   &:hover h2 { color: var(--secondary); }
 }
 .explorer.collapsed .fold { transform: rotateZ(-90deg); }
@@ -778,21 +778,21 @@ button.desktop-explorer {
 .folder-container {
   border-radius: 8px;
   padding: 0.2rem 0.5rem 0.2rem 0.1rem;
-  transition: background 0.25s var(--ash-ease);
-  &:hover { background: var(--ash-gold-soft); }
+  transition: background 0.25s var(--aurelia-ease);
+  &:hover { background: var(--aurelia-gold-soft); }
   & .folder-title {
     font-family: var(--headerFont);
     font-size: 0.95rem !important;
     font-weight: 600 !important;
     letter-spacing: 0.04em;
-    color: var(--ash-heading) !important;
-    transition: color 0.25s var(--ash-ease);
+    color: var(--aurelia-heading) !important;
+    transition: color 0.25s var(--aurelia-ease);
   }
   &:hover .folder-title { color: var(--secondary) !important; }
   & .folder-icon {
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     margin-right: 7px;
-    transition: transform 0.4s var(--ash-spring), color 0.25s;
+    transition: transform 0.4s var(--aurelia-spring), color 0.25s;
     /* Тот же масштаб глифа, что и у стрелок оглавления/ссылок
        (viewBox «5 8 14 8» → ×0.583 = пропорции viewBox 24) */
     polyline {
@@ -803,18 +803,18 @@ button.desktop-explorer {
   }
 }
 /* Раскрытые папки подсвечены золотом */
-li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--ash-gold) !important; }
+li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--aurelia-gold) !important; }
 
 /* Анимация раскрытия/сворачивания (плавнее и мягче базовой) */
 .explorer .explorer-content .folder-outer {
   transition-property: grid-template-rows, visibility;
   transition-duration: 0.45s;
-  transition-timing-function: var(--ash-ease);
+  transition-timing-function: var(--aurelia-ease);
   & > ul {
     overflow: hidden;
     margin-left: 9px;
     padding-left: 0.7rem;
-    border-left: 1px solid color-mix(in srgb, var(--ash-gold) 24%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--aurelia-gold) 24%, transparent);
   }
 }
 
@@ -830,17 +830,17 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   border-radius: 8px;
   padding: 0.14rem 0.55rem;
   margin: 0.05rem 0;
-  transition: background 0.25s var(--ash-ease), color 0.2s, padding 0.3s var(--ash-ease), opacity 0.2s;
+  transition: background 0.25s var(--aurelia-ease), color 0.2s, padding 0.3s var(--aurelia-ease), opacity 0.2s;
   &:hover {
-    background: var(--ash-gold-soft);
+    background: var(--aurelia-gold-soft);
     color: var(--dark);
     opacity: 1;
     padding-left: 0.8rem;
     padding-right: 0.3rem;
   }
   &.active, &.is-active {
-    background: linear-gradient(90deg, var(--ash-gold-soft), transparent 80%);
-    border-left: 2px solid var(--ash-gold);
+    background: linear-gradient(90deg, var(--aurelia-gold-soft), transparent 80%);
+    border-left: 2px solid var(--aurelia-gold);
     border-radius: 0 8px 8px 0;
     padding-left: 0.65rem;
     padding-right: calc(0.45rem - 2px);
@@ -851,36 +851,36 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
 }
 
 /* ── Появление проводника: панель + каскад дерева ──
-   Включается классом ash-tree-initial ТОЛЬКО при первой сборке дерева
+   Включается классом aurelia-tree-initial ТОЛЬКО при первой сборке дерева
    на странице (скрипт темы добавляет его один раз и снимает через 1.8 с).
    При SPA-переходах класс отсутствует → анимация не проигрывается заново. */
-.explorer.ash-tree-initial {
-  animation: ash-explorer-in 0.7s var(--ash-ease) both;
+.explorer.aurelia-tree-initial {
+  animation: aurelia-explorer-in 0.7s var(--aurelia-ease) both;
 }
-.explorer.ash-tree-initial .explorer-ul > li:not(.overflow-end) {
-  animation: ash-tree-in 0.45s var(--ash-ease) both;
+.explorer.aurelia-tree-initial .explorer-ul > li:not(.overflow-end) {
+  animation: aurelia-tree-in 0.45s var(--aurelia-ease) both;
 }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(2) { animation-delay: 0.04s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(3) { animation-delay: 0.08s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(4) { animation-delay: 0.12s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(5) { animation-delay: 0.16s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(6) { animation-delay: 0.2s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(7) { animation-delay: 0.24s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(8) { animation-delay: 0.28s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(9) { animation-delay: 0.32s; }
-.explorer.ash-tree-initial .explorer-ul > li:nth-child(10) { animation-delay: 0.36s; }
-@keyframes ash-explorer-in {
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(2) { animation-delay: 0.04s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(3) { animation-delay: 0.08s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(4) { animation-delay: 0.12s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(5) { animation-delay: 0.16s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(6) { animation-delay: 0.2s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(7) { animation-delay: 0.24s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(8) { animation-delay: 0.28s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(9) { animation-delay: 0.32s; }
+.explorer.aurelia-tree-initial .explorer-ul > li:nth-child(10) { animation-delay: 0.36s; }
+@keyframes aurelia-explorer-in {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
-@keyframes ash-tree-in {
+@keyframes aurelia-tree-in {
   from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explorer.ash-tree-initial,
-  .explorer.ash-tree-initial .explorer-ul > li:not(.overflow-end) {
+  .explorer.aurelia-tree-initial,
+  .explorer.aurelia-tree-initial .explorer-ul > li:not(.overflow-end) {
     animation: none;
   }
   .graph > .global-graph-outer.active,
@@ -901,16 +901,16 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
        карточки с заголовком сайта */
     margin: 0;
     background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
-    border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--aurelia-gold) 15%, transparent);
     border-radius: 16px;
-    box-shadow: var(--ash-shadow-sm);
+    box-shadow: var(--aurelia-shadow-sm);
     /* подсветка границы как у проводника */
-    transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+    transition: border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
     &:hover {
-      border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+      border-color: color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
     }
   }
-  & .global-graph-icon, & .graph-icon { color: var(--ash-gold); }
+  & .global-graph-icon, & .graph-icon { color: var(--aurelia-gold); }
 }
 
 /* ── Граф: фон карточки рендерится сразу, узлы — через 0.3с ────────────
@@ -920,9 +920,9 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
    карточка видна сразу, граф «дорисовывается» без рывков. */
 .sidebar.right .graph .graph-container canvas {
   opacity: 0;
-  animation: ash-graph-canvas-late 0.8s var(--ash-ease) 0.3s forwards;
+  animation: aurelia-graph-canvas-late 0.8s var(--aurelia-ease) 0.3s forwards;
 }
-@keyframes ash-graph-canvas-late {
+@keyframes aurelia-graph-canvas-late {
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -931,7 +931,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
    Клик по точке НЕ открывает статью (иначе нельзя было таскать узлы):
    появляется карточка с названием и кнопкой «Открыть». Позиция задаётся
    инлайново из JS рядом с курсором. */
-.ash-graph-tip {
+.aurelia-graph-tip {
   position: fixed;
   z-index: 9999;
   display: flex;
@@ -940,23 +940,23 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   max-width: min(86vw, 360px);
   min-width: 0;
   padding: 0.55rem 0.6rem 0.55rem 0.85rem;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
   border-radius: 12px;
   background: var(--light);
-  box-shadow: var(--ash-shadow-lg);
+  box-shadow: var(--aurelia-shadow-lg);
   opacity: 0;
   visibility: hidden;
   transform: translateY(6px);
-  transition: opacity 0.22s var(--ash-ease), transform 0.22s var(--ash-ease), visibility 0s linear 0.22s;
+  transition: opacity 0.22s var(--aurelia-ease), transform 0.22s var(--aurelia-ease), visibility 0s linear 0.22s;
   pointer-events: none;
-  &.ash-show {
+  &.aurelia-show {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition: opacity 0.22s var(--ash-ease), transform 0.22s var(--ash-ease), visibility 0s;
+    transition: opacity 0.22s var(--aurelia-ease), transform 0.22s var(--aurelia-ease), visibility 0s;
     pointer-events: auto;
   }
-  & .ash-graph-tip-name {
+  & .aurelia-graph-tip-name {
     font-family: var(--headerFont);
     font-size: 0.86rem;
     line-height: 1.25;
@@ -970,7 +970,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  & .ash-graph-tip-open {
+  & .aurelia-graph-tip-open {
     flex: 0 0 auto;
     white-space: nowrap;
     align-self: center;
@@ -980,15 +980,15 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     text-transform: uppercase;
     text-decoration: none;
     color: var(--dark);
-    background: var(--ash-gold);
+    background: var(--aurelia-gold);
     border-radius: 999px;
     padding: 0.34rem 0.8rem;
     background-image: none !important;
     cursor: pointer;
-    transition: filter 0.2s var(--ash-ease);
+    transition: filter 0.2s var(--aurelia-ease);
     &:hover { filter: brightness(1.1); color: var(--dark); }
   }
-  & .ash-graph-tip-close {
+  & .aurelia-graph-tip-close {
     flex: none;
     width: 22px;
     height: 22px;
@@ -1001,17 +1001,17 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     color: var(--gray);
     cursor: pointer;
     border-radius: 50%;
-    transition: color 0.2s var(--ash-ease);
-    &:hover { color: var(--ash-gold); }
+    transition: color 0.2s var(--aurelia-ease);
+    &:hover { color: var(--aurelia-gold); }
     & svg { width: 12px; height: 12px; display: block; }
   }
 }
 @media all and ($mobile) {
   /* на телефоне карточка шире и кнопка крупнее — попадать пальцем */
-  .ash-graph-tip {
+  .aurelia-graph-tip {
     max-width: calc(100vw - 24px);
     padding: 0.6rem 0.65rem 0.6rem 0.9rem;
-    & .ash-graph-tip-open { padding: 0.45rem 0.95rem; font-size: 0.8rem; }
+    & .aurelia-graph-tip-open { padding: 0.45rem 0.95rem; font-size: 0.8rem; }
   }
 }
 
@@ -1020,41 +1020,41 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
    себе он возникает мгновенно. Оживляем: затемнение проявляется фейдом,
    полотно графа выплывает из центра с лёгким масштабом, канвас Pixi
    (рендерится внутри с задержкой) дорисовывается фейдом. */
-@keyframes ash-graph-fade {
+@keyframes aurelia-graph-fade {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes ash-graph-zoom {
+@keyframes aurelia-graph-zoom {
   from { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
-@keyframes ash-graph-canvas-in {
+@keyframes aurelia-graph-canvas-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 .graph > .global-graph-outer.active {
-  animation: ash-graph-fade 0.45s var(--ash-ease);
+  animation: aurelia-graph-fade 0.45s var(--aurelia-ease);
 }
 .graph > .global-graph-outer.active > .global-graph-container {
-  animation: ash-graph-zoom 0.55s var(--ash-ease);
+  animation: aurelia-graph-zoom 0.55s var(--aurelia-ease);
 }
 .graph > .global-graph-outer.active .global-graph-container canvas {
-  animation: ash-graph-canvas-in 0.7s var(--ash-ease);
+  animation: aurelia-graph-canvas-in 0.7s var(--aurelia-ease);
 }
 
 /* ── Оглавление ── */
 .toc {
   /* Панель в том же стиле, что и проводник */
   padding: 0.85rem 1rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 15%, transparent);
   border-radius: 16px;
   background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
-  box-shadow: var(--ash-shadow-sm);
+  box-shadow: var(--aurelia-shadow-sm);
   /* для аккордеона: JS анимирует инлайн-кеп max-height синхронно с контентом;
      border-color — подсветка границы как у проводника */
-  transition: max-height 0.5s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  transition: max-height 0.5s var(--aurelia-ease), border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
   &:hover {
-    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
   }
 
   /* Заголовок: у плагина h3 в CSS-слое перебивался нашим глобальным
@@ -1066,7 +1066,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     line-height: 1.4;
   }
   & .toc-header {
@@ -1076,15 +1076,15 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     width: 13px;
     height: 13px;
     margin: 0 0 0 0.45rem;
-    color: var(--ash-gold);
-    transition: transform 0.35s var(--ash-ease);
+    color: var(--aurelia-gold);
+    transition: transform 0.35s var(--aurelia-ease);
   }
   & .toc-header.collapsed .fold {
     transform: rotateZ(-90deg);
   }
   /* Плавное сворачивание списка (аккордеон, max-height задаёт JS) */
   & .toc-content {
-    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease);
+    transition: max-height 0.5s var(--aurelia-ease), opacity 0.4s var(--aurelia-ease);
   }
   &:has(button.toc-header.collapsed) .toc-content {
     opacity: 0;
@@ -1097,25 +1097,25 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     flex: 0 0 auto !important;
   }
   & .overflow::after { background: linear-gradient(180deg, transparent, var(--lightgray)); }
-  & a { font-weight: 400; font-size: 0.9rem; color: var(--gray); transition: color 0.2s, padding-left 0.25s var(--ash-ease); }
+  & a { font-weight: 400; font-size: 0.9rem; color: var(--gray); transition: color 0.2s, padding-left 0.25s var(--aurelia-ease); }
   & a:hover { color: var(--secondary); padding-left: 0.25rem; }
-  & li.active > a { color: var(--ash-gold); font-weight: 600; }
-  & li.active { border-left: 2px solid var(--ash-gold); }
+  & li.active > a { color: var(--aurelia-gold); font-weight: 600; }
+  & li.active { border-left: 2px solid var(--aurelia-gold); }
 }
 
 /* ── Обратные ссылки ── */
 .backlinks {
   /* Панель в том же стиле, что и проводник/оглавление */
   padding: 0.85rem 1rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 15%, transparent);
   border-radius: 16px;
   background: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
-  box-shadow: var(--ash-shadow-sm);
+  box-shadow: var(--aurelia-shadow-sm);
   /* подсветка границы как у проводника (max-height анимации добавляется
      в десктопном блоке аккордеона) */
-  transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  transition: border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
   &:hover {
-    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
   }
 
   & h3 {
@@ -1123,7 +1123,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     text-transform: uppercase;
     letter-spacing: 0.14em;
     font-size: 0.82rem;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
   }
   /* Заголовок-кнопка со стрелкой сворачивания (структура как у оглавления) */
   & .bl-header {
@@ -1146,8 +1146,8 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     width: 13px;
     height: 13px;
     margin: 0 0 0 0.45rem;
-    color: var(--ash-gold);
-    transition: transform 0.35s var(--ash-ease);
+    color: var(--aurelia-gold);
+    transition: transform 0.35s var(--aurelia-ease);
   }
   &.collapsed .bl-header .fold {
     transform: rotateZ(-90deg);
@@ -1156,7 +1156,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
      padding-top в переходах — при сворачивании запас сверху убирается
      классом, без скачка в 5px */
   & ul.overflow {
-    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease), padding-top 0.4s var(--ash-ease);
+    transition: max-height 0.5s var(--aurelia-ease), opacity 0.4s var(--aurelia-ease), padding-top 0.4s var(--aurelia-ease);
   }
   &.collapsed ul.overflow {
     opacity: 0;
@@ -1176,18 +1176,18 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   & li > a {
     display: block;
     padding: 0.55rem 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--ash-gold) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--aurelia-gold) 16%, transparent);
     border-radius: 10px;
-    background: var(--ash-card);
+    background: var(--aurelia-card);
     font-weight: 500;
     line-height: 1.4;
     /* Подъём вверх вместо сдвига вправо: ul.overflow (overflow-y: auto)
        обрезал правую кромку карточки при translateX. Все эффекты hover —
        внутри карточки, чтобы ничего не вылезало за края. */
-    transition: border-color 0.3s var(--ash-ease), transform 0.3s var(--ash-ease), background 0.3s var(--ash-ease);
+    transition: border-color 0.3s var(--aurelia-ease), transform 0.3s var(--aurelia-ease), background 0.3s var(--aurelia-ease);
     &:hover {
-      border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
-      background: linear-gradient(90deg, var(--ash-gold-soft), transparent 72%), var(--ash-card);
+      border-color: color-mix(in srgb, var(--aurelia-gold) 55%, transparent);
+      background: linear-gradient(90deg, var(--aurelia-gold-soft), transparent 72%), var(--aurelia-card);
       transform: translateY(-2px);
     }
   }
@@ -1201,7 +1201,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   font-size: 0.76rem;
   & a { font-weight: 600; }
   & .breadcrumb-element p { margin: 0; color: var(--gray); }
-  & .breadcrumb-element::after { color: var(--ash-gold); }
+  & .breadcrumb-element::after { color: var(--aurelia-gold); }
 }
 
 /* ── Мета-строка ── */
@@ -1211,7 +1211,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   color: var(--gray);
   letter-spacing: 0.03em;
   & .meta-item { opacity: 0.85; }
-  & svg { color: var(--ash-gold); }
+  & svg { color: var(--aurelia-gold); }
 }
 
 /* ── Чипы тегов ── */
@@ -1220,43 +1220,43 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     display: inline-block;
     margin: 0.18rem 0.3rem 0.18rem 0;
     padding: 0.14rem 0.7rem !important;
-    border: 1px solid var(--ash-gold-line) !important;
+    border: 1px solid var(--aurelia-gold-line) !important;
     border-radius: 999px !important;
     font-family: var(--headerFont);
     font-size: 0.78rem !important;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    background: var(--ash-card) !important;
+    background: var(--aurelia-card) !important;
     color: var(--secondary) !important;
     background-image: none !important;
-    transition: background-color var(--ash-dur) var(--ash-ease), border-color var(--ash-dur) var(--ash-ease), color var(--ash-dur) var(--ash-ease), transform var(--ash-dur) var(--ash-ease), box-shadow var(--ash-dur) var(--ash-ease) !important;
+    transition: background-color var(--aurelia-dur) var(--aurelia-ease), border-color var(--aurelia-dur) var(--aurelia-ease), color var(--aurelia-dur) var(--aurelia-ease), transform var(--aurelia-dur) var(--aurelia-ease), box-shadow var(--aurelia-dur) var(--aurelia-ease) !important;
     &:hover {
-      background: var(--ash-gold-soft) !important;
-      border-color: var(--ash-gold) !important;
-      color: var(--ash-heading) !important;
+      background: var(--aurelia-gold-soft) !important;
+      border-color: var(--aurelia-gold) !important;
+      color: var(--aurelia-heading) !important;
       transform: translateY(-1px);
       box-shadow: 0 4px 12px -4px rgba(216, 168, 62, 0.4);
     }
-    &::before { content: "✦"; margin-right: 0.4em; font-size: 0.8em; color: var(--ash-gold); }
+    &::before { content: "✦"; margin-right: 0.4em; font-size: 0.8em; color: var(--aurelia-gold); }
   }
 }
 
 /* ── Свойства заметки: «свиток свойств» ── */
 .note-properties {
-  border: 1px solid var(--ash-gold-line) !important;
-  border-radius: var(--ash-radius);
-  background: var(--ash-card);
-  box-shadow: var(--ash-shadow-sm);
+  border: 1px solid var(--aurelia-gold-line) !important;
+  border-radius: var(--aurelia-radius);
+  background: var(--aurelia-card);
+  box-shadow: var(--aurelia-shadow-sm);
   margin: 0.4rem 0 1.4rem !important;
   overflow: hidden;
-  transition: border-color 0.3s var(--ash-ease);
-  &[open] { border-color: color-mix(in srgb, var(--ash-gold) 46%, transparent); }
+  transition: border-color 0.3s var(--aurelia-ease);
+  &[open] { border-color: color-mix(in srgb, var(--aurelia-gold) 46%, transparent); }
   & summary.note-properties-header {
     font-family: var(--headerFont);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     font-size: 0.78rem;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     padding: 0.6rem 1rem;
     cursor: pointer;
     list-style: none;
@@ -1268,30 +1268,30 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-size: 0.74rem;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     white-space: nowrap;
     vertical-align: top;
     padding-top: 0.62rem;
   }
   & .note-properties-value { padding: 0.45rem 0.6rem; }
   & tr { transition: background 0.25s; }
-  & tr:hover { background: var(--ash-gold-soft); }
+  & tr:hover { background: var(--aurelia-gold-soft); }
 }
 
 /* ─────────────────────────── Каллоуты ──────────────────────────────── */
 .markdown-rendered .callout {
-  border: 1px solid color-mix(in srgb, var(--callout-color, var(--ash-gold)) 34%, transparent);
-  border-radius: var(--ash-radius);
+  border: 1px solid color-mix(in srgb, var(--callout-color, var(--aurelia-gold)) 34%, transparent);
+  border-radius: var(--aurelia-radius);
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--callout-color, var(--ash-gold)) 9%, transparent), transparent 55%),
-    var(--ash-card);
-  box-shadow: var(--ash-shadow-sm);
+    linear-gradient(160deg, color-mix(in srgb, var(--callout-color, var(--aurelia-gold)) 9%, transparent), transparent 55%),
+    var(--aurelia-card);
+  box-shadow: var(--aurelia-shadow-sm);
   padding: 0.85rem 1.1rem;
   margin: 1.4rem 0;
-  transition: border-color 0.3s var(--ash-ease), box-shadow 0.3s var(--ash-ease), transform 0.3s var(--ash-ease);
+  transition: border-color 0.3s var(--aurelia-ease), box-shadow 0.3s var(--aurelia-ease), transform 0.3s var(--aurelia-ease);
   &:hover {
-    border-color: color-mix(in srgb, var(--callout-color, var(--ash-gold)) 55%, transparent);
-    box-shadow: var(--ash-shadow-sm), 0 10px 30px -14px color-mix(in srgb, var(--callout-color, var(--ash-gold)) 40%, transparent);
+    border-color: color-mix(in srgb, var(--callout-color, var(--aurelia-gold)) 55%, transparent);
+    box-shadow: var(--aurelia-shadow-sm), 0 10px 30px -14px color-mix(in srgb, var(--callout-color, var(--aurelia-gold)) 40%, transparent);
   }
   & > .callout-title {
     font-family: var(--headerFont);
@@ -1299,17 +1299,17 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     text-transform: uppercase;
     font-size: 0.85rem;
     font-weight: 700;
-    color: var(--callout-color, var(--ash-heading));
+    color: var(--callout-color, var(--aurelia-heading));
   }
-  & .callout-icon { color: var(--callout-color, var(--ash-gold)); }
-  & .callout-fold svg { color: var(--callout-color, var(--ash-gold)); }
+  & .callout-icon { color: var(--callout-color, var(--aurelia-gold)); }
+  & .callout-fold svg { color: var(--callout-color, var(--aurelia-gold)); }
   & > .callout-content > :first-child { margin-top: 0.4rem; }
   & > .callout-content > :last-child { margin-bottom: 0; }
 }
 
 :root[saved-theme="dark"] .markdown-rendered .callout {
   background:
-    linear-gradient(160deg, color-mix(in srgb, var(--callout-color, var(--ash-gold)) 12%, transparent), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--callout-color, var(--aurelia-gold)) 12%, transparent), transparent 55%),
     color-mix(in srgb, var(--lightgray) 80%, var(--light));
 }
 
@@ -1346,17 +1346,17 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
 
 /* СТАТБЛОК — блок характеристик существа/NPC */
 .markdown-rendered .callout[data-callout="statblock"] {
-  --callout-color: var(--ash-gold);
+  --callout-color: var(--aurelia-gold);
   background:
-    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ash-gold) 3%, transparent) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--aurelia-gold) 3%, transparent) 0 8px, transparent 8px 16px),
     color-mix(in srgb, var(--lightgray) 70%, var(--light));
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 45%, transparent);
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(8, 5, 2, 0.3);
   padding: 0;
   & > .callout-title {
-    background: linear-gradient(180deg, var(--ash-gold-soft), transparent);
-    border-bottom: 1px solid var(--ash-gold-line);
+    background: linear-gradient(180deg, var(--aurelia-gold-soft), transparent);
+    border-bottom: 1px solid var(--aurelia-gold-line);
     padding: 0.7rem 1.2rem;
     letter-spacing: 0.14em;
     justify-content: center;
@@ -1365,7 +1365,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
   & > .callout-content { padding: 0.9rem 1.2rem 1.1rem; }
   & hr {
     margin: 0.9rem auto;
-    background: linear-gradient(90deg, transparent, var(--ash-gold-line), transparent);
+    background: linear-gradient(90deg, transparent, var(--aurelia-gold-line), transparent);
   }
 }
 
@@ -1377,14 +1377,14 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
 /* :root в селекторе — специфичность (0,4,0), как у тёмного глобального
    правила каллоутов: бежевый пергаментный фон остаётся и в тёмной теме */
 :root .markdown-rendered .callout[data-callout="lore"] {
-  --callout-color: var(--ash-gold);
+  --callout-color: var(--aurelia-gold);
   border: 1px solid color-mix(in srgb, var(--callout-color) 34%, transparent);
-  border-radius: var(--ash-radius);
+  border-radius: var(--aurelia-radius);
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--callout-color) 9%, transparent), transparent 55%),
     linear-gradient(180deg, color-mix(in srgb, #d9c9a8 22%, transparent), color-mix(in srgb, #d9c9a8 8%, transparent)),
-    var(--ash-card);
-  box-shadow: var(--ash-shadow-sm);
+    var(--aurelia-card);
+  box-shadow: var(--aurelia-shadow-sm);
   & > .callout-title {
     justify-content: flex-start;
     text-transform: none;
@@ -1402,7 +1402,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     font-family: var(--headerFont);
     font-style: italic;
     font-size: 1.08rem;
-    color: var(--ash-heading);
+    color: var(--aurelia-heading);
     text-align: center;
   }
 }
@@ -1414,7 +1414,7 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
     filter: blur(7px);
     opacity: 0.75;
     user-select: none;
-    transition: filter 0.55s var(--ash-ease), opacity 0.55s var(--ash-ease);
+    transition: filter 0.55s var(--aurelia-ease), opacity 0.55s var(--aurelia-ease);
   }
   & .callout-title {
     cursor: pointer;
@@ -1427,12 +1427,12 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
       opacity: 0.7;
     }
   }
-  &.ash-unveiled .callout-content {
+  &.aurelia-unveiled .callout-content {
     filter: blur(0);
     opacity: 1;
     user-select: auto;
   }
-  &.ash-unveiled .callout-title::after {
+  &.aurelia-unveiled .callout-title::after {
     content: "— снова нажмите, чтобы скрыть";
   }
 }
@@ -1448,14 +1448,14 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
    файле (формат: > [!entry] 21 вересня 998 · Название). В Obsidian/на других
    страницах выглядит как обычный золотой каллоут. */
 .markdown-rendered .callout[data-callout="entry"] {
-  --callout-color: var(--ash-gold);
+  --callout-color: var(--aurelia-gold);
 }
 
 /* СТАТИСТИКА ЛЕТОПИСИ — блок «записей/героев/последняя запись» в файле.
    Три строки «значение | подпись», править можно прямо в тексте; JS
    превращает его в карточки статистики над лентой. */
 .markdown-rendered .callout[data-callout="stats"] {
-  --callout-color: var(--ash-gold);
+  --callout-color: var(--aurelia-gold);
 }
 
 /* ─────────────────────────── Листинги (папки/теги) ─────────────────── */
@@ -1469,14 +1469,14 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--as
 }
 li.section-li, .recent-notes li.recent-li {
   list-style: none;
-  border: 1px solid var(--ash-gold-line);
-  border-radius: var(--ash-radius);
-  background: var(--ash-card);
-  box-shadow: var(--ash-shadow-sm);
-  transition: border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease), transform 0.35s var(--ash-ease);
+  border: 1px solid var(--aurelia-gold-line);
+  border-radius: var(--aurelia-radius);
+  background: var(--aurelia-card);
+  box-shadow: var(--aurelia-shadow-sm);
+  transition: border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease), transform 0.35s var(--aurelia-ease);
   &:hover {
-    border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
-    box-shadow: var(--ash-shadow-lg), 0 0 0 3px var(--ash-gold-soft);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 55%, transparent);
+    box-shadow: var(--aurelia-shadow-lg), 0 0 0 3px var(--aurelia-gold-soft);
     transform: translateY(-3px);
   }
   & .section {
@@ -1486,9 +1486,9 @@ li.section-li, .recent-notes li.recent-li {
     padding: 1rem 1.25rem;
   }
   & .desc {
-    color: var(--ash-ink);
+    color: var(--aurelia-ink);
     font-size: 0.95rem;
-    & h3 { margin: 0.1rem 0; font-size: 1.28rem; font-weight: 700; color: var(--ash-heading); }
+    & h3 { margin: 0.1rem 0; font-size: 1.28rem; font-weight: 700; color: var(--aurelia-heading); }
   }
   & .meta {
     font-family: var(--headerFont);
@@ -1504,7 +1504,7 @@ li.section-li, .recent-notes li.recent-li {
     flex-wrap: wrap;
     margin: 0;
     & .tags { display: inline-flex; gap: 0.35rem; flex-wrap: wrap; padding: 0; }
-    & .tag { color: var(--ash-gold); }
+    & .tag { color: var(--aurelia-gold); }
   }
 }
 /* Плагин списка страниц задаёт li.section-li>.section .meta { opacity: .6 } —
@@ -1512,10 +1512,10 @@ li.section-li, .recent-notes li.recent-li {
 .page-listing li.section-li > .section .meta { opacity: 1; }
 
 /* 3D-наклон карточек */
-.ash-tilt {
+.aurelia-tilt {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.55s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  transition: transform 0.55s var(--aurelia-ease), border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
   will-change: transform;
   &::after {
     content: "";
@@ -1525,54 +1525,54 @@ li.section-li, .recent-notes li.recent-li {
     pointer-events: none;
     opacity: var(--glare, 0);
     background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--secondary) 16%, transparent), transparent 58%);
-    transition: opacity 0.45s var(--ash-ease);
+    transition: opacity 0.45s var(--aurelia-ease);
   }
 }
 
 /* Компактные карточки (обратные ссылки): блик локальный, по размеру карточки.
    Раньше glare висел на li-обёртке (без скругления, шире карточки) и заливал
    всё поле; теперь tilt на самом <a> — блик обрезается по его скруглению. */
-.backlinks a.ash-tilt::after {
+.backlinks a.aurelia-tilt::after {
   background: radial-gradient(150px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--secondary) 13%, transparent), transparent 62%);
 }
 
 /* ─────────────────────────── Поиск ─────────────────────────────────── */
 .search {
-  & .search-button svg { color: var(--ash-gold); }
+  & .search-button svg { color: var(--aurelia-gold); }
 }
 .search-container {
   background: color-mix(in srgb, var(--light) 94%, transparent);
   backdrop-filter: blur(14px);
   & > .search-space {
-    background: var(--ash-card);
-    border: 1px solid var(--ash-gold-line);
+    background: var(--aurelia-card);
+    border: 1px solid var(--aurelia-gold-line);
     border-radius: 16px;
     box-shadow: 0 4px 14px rgba(8, 5, 2, 0.45);
   }
   & .search-bar {
     background: transparent;
-    border: 1px solid var(--ash-gold-line);
+    border: 1px solid var(--aurelia-gold-line);
     border-radius: 10px;
-    &:focus { border-color: var(--ash-gold); box-shadow: 0 0 0 3px var(--ash-gold-soft); }
+    &:focus { border-color: var(--aurelia-gold); box-shadow: 0 0 0 3px var(--aurelia-gold-soft); }
   }
   & .result-card {
     border: 1px solid color-mix(in srgb, var(--gray) 30%, transparent);
     border-radius: 10px;
     background: transparent;
     transition: border-color 0.25s, background 0.25s;
-    &:hover, &:focus { border-color: var(--ash-gold-line); background: var(--ash-gold-soft); }
+    &:hover, &:focus { border-color: var(--aurelia-gold-line); background: var(--aurelia-gold-soft); }
   }
-  & .highlight { background: color-mix(in srgb, var(--ash-gold) 30%, transparent); }
+  & .highlight { background: color-mix(in srgb, var(--aurelia-gold) 30%, transparent); }
 }
 
 /* ─────────────────────────── Поповеры ссылок ───────────────────────── */
 .popover {
-  border: 1px solid var(--ash-gold-line) !important;
-  border-radius: var(--ash-radius) !important;
+  border: 1px solid var(--aurelia-gold-line) !important;
+  border-radius: var(--aurelia-radius) !important;
   background: var(--light) !important;
-  box-shadow: var(--ash-shadow-lg) !important;
+  box-shadow: var(--aurelia-shadow-lg) !important;
   & > .popover-inner { background: transparent; }
-  & h3 { font-family: var(--headerFont); color: var(--ash-heading); }
+  & h3 { font-family: var(--headerFont); color: var(--aurelia-heading); }
   /* Поповер показывает СОДЕРЖИМОЕ связанной страницы целиком, включая её
      h1.article-title — на неё накладывались глобальные правила заголовка
      (2.6rem + золотая линия), а на главной ещё и гигантский размер
@@ -1587,7 +1587,7 @@ li.section-li, .recent-notes li.recent-li {
     margin: 0 0 0.45rem !important;
     padding-bottom: 0 !important;
     position: static;
-    color: var(--ash-heading) !important;
+    color: var(--aurelia-heading) !important;
     background: none !important;
     -webkit-background-clip: initial;
     background-clip: initial;
@@ -1597,16 +1597,16 @@ li.section-li, .recent-notes li.recent-li {
 }
 
 /* Внутри поповера раскрытие контента отключено: структурное предскрытие
-   темы (html.ash-js article .markdown-rendered > *) зацепило бы и
+   темы (html.aurelia-js article .markdown-rendered > *) зацепило бы и
    скопированный контент поповера — он стоял бы прозрачным со сдвигом. */
-html.ash-js .popover article .markdown-rendered > *,
-html.ash-js .popover li.section-li,
-html.ash-js .popover .backlinks li,
-html.ash-js .popover li.ash-chronicle-item {
+html.aurelia-js .popover article .markdown-rendered > *,
+html.aurelia-js .popover li.section-li,
+html.aurelia-js .popover .backlinks li,
+html.aurelia-js .popover li.aurelia-chronicle-item {
   opacity: 1 !important;
   transform: none !important;
 }
-html.ash-js .popover article img {
+html.aurelia-js .popover article img {
   opacity: 1 !important;
   transform: none !important;
   filter: none !important;
@@ -1620,7 +1620,7 @@ footer {
   margin-top: 3rem;
   padding: 2.2rem 0 2.6rem;
   text-align: center;
-  border-top: 1px solid var(--ash-gold-line);
+  border-top: 1px solid var(--aurelia-gold-line);
   /* ПК: под статьёй уже есть разделитель ✦ ✦ ✦, вторая линия его дублировала */
   @media all and not ($mobile) { border-top: none; }
   /* Фон убран по просьбе: подвал должен лежать на общем фоне страницы,
@@ -1643,7 +1643,7 @@ footer {
       color: var(--gray);
       background-image: none;
       transition: color 0.25s;
-      &:hover { color: var(--ash-gold); }
+      &:hover { color: var(--aurelia-gold); }
       /* Мобила: ссылки были 40×16 и 26×16 — пальцем не попасть. Паддинг расширяет
          зону нажатия до ≥40px, отрицательный margin его компенсирует: вид и
          раскладка подвала не меняются */
@@ -1655,8 +1655,8 @@ footer {
     }
   }
   & p { color: var(--gray); font-size: 0.85rem; }
-  /* вторая строка футера — подпись кампании (компонент eldoria-footer) */
-  & p.eldoria-footer-sub {
+  /* вторая строка футера — подпись кампании (компонент aurelia-footer) */
+  & p.aurelia-footer-sub {
     margin-top: 0.25rem;
     font-size: 0.7rem;
     letter-spacing: 0.14em;
@@ -1666,7 +1666,7 @@ footer {
   &::before {
     content: "❖";
     display: block;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     font-size: 1rem;
     margin-bottom: 1rem;
     opacity: 0.8;
@@ -1688,7 +1688,7 @@ footer {
       font-family: var(--titleFont);
       font-size: clamp(3.4rem, 9vw, 6rem);
       letter-spacing: 0.05em;
-      background: linear-gradient(100deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 55%, var(--dark)));
+      background: linear-gradient(100deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 55%, var(--dark)));
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -1702,17 +1702,17 @@ footer {
    ЛОГИКА ЗАГОЛОВКОВ: на обычных страницах действует базовое правило
    h1.article-title (2.6rem, слева, с золотой линией). Большой заголовок
    включается ПАРАМЕТРОМ hero-title: true в свойствах markdown-файла
-   (см. правило body.ash-hero-title ниже). ВАЖНО: селектор привязан
+   (см. правило body.aurelia-hero-title ниже). ВАЖНО: селектор привязан
    к .center — поповеры (которые показывают h1 других заметок) живут вне
    .center и не наследуют гигантский размер. */
 
 /* Гигантский центрированный заголовок с золотым градиентом и шиммером */
-@mixin ash-hero-title {
+@mixin aurelia-hero-title {
   font-family: var(--titleFont);
   font-size: clamp(2.5rem, 6vw, 4.1rem);
   text-align: center;
   letter-spacing: 0.04em;
-  background: linear-gradient(105deg, var(--ash-gold) 15%, color-mix(in srgb, var(--ash-gold) 62%, var(--dark)) 48%, var(--ash-gold) 85%);
+  background: linear-gradient(105deg, var(--aurelia-gold) 15%, color-mix(in srgb, var(--aurelia-gold) 62%, var(--dark)) 48%, var(--aurelia-gold) 85%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1723,10 +1723,10 @@ footer {
      ВСЕГДА. Без аппаратного ускорения это главный источник постоянной
      нагрузки в простое (замер: 300 кадров композита за 5 секунд без
      единого действия пользователя, только на странице с hero-заголовком).
-     Решение: анимация включается классом html.ash-shimmer, который JS
+     Решение: анимация включается классом html.aurelia-shimmer, который JS
      вешает на время первых секунд после загрузки и на время скролла.
      В покое слой статичен — ноль работы GPU. */
-  animation: ash-title-shimmer 9s linear infinite;
+  animation: aurelia-title-shimmer 9s linear infinite;
   animation-play-state: paused;
   &::after {
     content: "";
@@ -1737,7 +1737,7 @@ footer {
     width: 260px;
     height: 3px;
     margin: 1rem auto 0;
-    background: linear-gradient(90deg, transparent, var(--ash-gold) 18%, var(--ash-gold) 82%, transparent);
+    background: linear-gradient(90deg, transparent, var(--aurelia-gold) 18%, var(--aurelia-gold) 82%, transparent);
   }
 }
 
@@ -1754,7 +1754,7 @@ body[data-slug="index"] {
 /* Пустой блок обратных ссылок (в конфиге hideWhenEmpty: false) нужен только
    на титульных (hero-title): на них никто не ссылается. На обычных страницах
    без ссылок прячем. Метку data-hero-title кладёт SSR — без мигания до JS. */
-body:not(:has(.ash-fx[data-hero-title])) .sidebar.right > .backlinks:not(:has(a)) {
+body:not(:has(.aurelia-fx[data-hero-title])) .sidebar.right > .backlinks:not(:has(a)) {
   display: none;
 }
 
@@ -1762,14 +1762,14 @@ body:not(:has(.ash-fx[data-hero-title])) .sidebar.right > .backlinks:not(:has(a)
    (.page-listing после article), а у них markdown-rendered тоже пуст — их
    исключаем через :has(+ .page-listing); титульные — по метке data-hero-title.
    Только .center > article: во всплывающих окнах ссылок заглушки нет. */
-body:not(:has(.ash-fx[data-hero-title])) .center > article:not(:has(+ .page-listing)) > .markdown-rendered:empty::before {
+body:not(:has(.aurelia-fx[data-hero-title])) .center > article:not(:has(+ .page-listing)) > .markdown-rendered:empty::before {
   content: "Летопись этой страницы ещё не написана";
   display: block;
   margin: 1.6rem 0;
   padding: 1.1rem 1.4rem;
-  border: 1px dashed var(--ash-gold-line);
-  border-radius: var(--ash-radius);
-  background: var(--ash-gold-soft);
+  border: 1px dashed var(--aurelia-gold-line);
+  border-radius: var(--aurelia-radius);
+  background: var(--aurelia-gold-soft);
   font-family: var(--headerFont);
   font-style: italic;
   text-align: center;
@@ -1777,35 +1777,35 @@ body:not(:has(.ash-fx[data-hero-title])) .center > article:not(:has(+ .page-list
 }
 
 /* Большой заголовок включается ПАРАМЕТРОМ hero-title: true в свойствах
-   markdown-файла (frontmatter): SSR кладёт data-hero-title на .ash-fx,
-   клиентский JS вешает класс body.ash-hero-title. Никаких привязок к slug
+   markdown-файла (frontmatter): SSR кладёт data-hero-title на .aurelia-fx,
+   клиентский JS вешает класс body.aurelia-hero-title. Никаких привязок к slug
    страницы — просто добавь параметр в нужный файл (index.md и Летопись.md
    уже настроены). Селектор через .center: поповеры ссылок (вне .center)
    не задеваются. */
-body.ash-hero-title .center h1.article-title {
-  @include ash-hero-title;
+body.aurelia-hero-title .center h1.article-title {
+  @include aurelia-hero-title;
 }
 /* Шиммер «просыпается» только пока страница активна: класс вешает JS
-   (ashInitTitleShimmer) при загрузке/навигации/скролле и снимает его
+   (aureliaInitTitleShimmer) при загрузке/навигации/скролле и снимает его
    через пару секунд покоя. В остальное время заголовок статичен —
    никакой постоянной перерисовки. */
-html.ash-shimmer body.ash-hero-title .center h1.article-title {
+html.aurelia-shimmer body.aurelia-hero-title .center h1.article-title {
   animation-play-state: running;
 }
-@keyframes ash-title-shimmer {
+@keyframes aurelia-title-shimmer {
   0%, 100% { background-position: 0% 0; }
   50% { background-position: 100% 0; }
 }
 
 /* Герой-баннер с параллаксом */
-.markdown-rendered p:has(img.ash-parallax) {
+.markdown-rendered p:has(img.aurelia-parallax) {
   overflow: hidden;
   border-radius: 18px;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
   box-shadow: 0 2px 8px rgba(8, 5, 2, 0.4);
   margin: 0 0 2rem;
 }
-img.ash-parallax {
+img.aurelia-parallax {
   display: block;
   width: 100%;
   height: clamp(220px, 46vh, 430px);
@@ -1815,44 +1815,44 @@ img.ash-parallax {
   box-shadow: none !important;
   transform: scale(1.05);
   will-change: transform;
-  animation: ash-hero-in 1.1s var(--ash-ease) backwards;
+  animation: aurelia-hero-in 1.1s var(--aurelia-ease) backwards;
 }
-@keyframes ash-hero-in {
+@keyframes aurelia-hero-in {
   from { opacity: 0; transform: scale(1.12); }
   to { opacity: 1; transform: scale(1.05); }
 }
 
 /* ─────────────────────────── Переходы страниц ──────────────────────── */
 ::view-transition-old(root) {
-  animation: ash-vt-out 0.45s ease both;
+  animation: aurelia-vt-out 0.45s ease both;
 }
 ::view-transition-new(root) {
-  animation: ash-vt-in 0.7s var(--ash-ease) both;
+  animation: aurelia-vt-in 0.7s var(--aurelia-ease) both;
 }
-@keyframes ash-vt-out {
+@keyframes aurelia-vt-out {
   to { opacity: 0; }
 }
-@keyframes ash-vt-in {
+@keyframes aurelia-vt-in {
   from { opacity: 0; transform: translateY(14px); }
 }
 
 /* Прогресс-бар SPA-навигации — золотая нить */
 .navigation-progress {
   height: 2px;
-  background: linear-gradient(90deg, var(--ash-gold), var(--ash-violet));
+  background: linear-gradient(90deg, var(--aurelia-gold), var(--aurelia-violet));
   box-shadow: 0 0 10px rgba(216, 168, 62, 0.6);
   z-index: 300;
 }
 
 /* ─────────────────────────── Интерактивная карта (Leaflet) ────────────── */
-.ash-map {
+.aurelia-map {
   height: 540px;
   width: 100%;
-  border: 1px solid var(--ash-gold-line);
-  border-radius: var(--ash-radius);
+  border: 1px solid var(--aurelia-gold-line);
+  border-radius: var(--aurelia-radius);
   overflow: hidden;
   background: color-mix(in srgb, var(--lightgray) 55%, var(--light));
-  box-shadow: var(--ash-shadow-lg);
+  box-shadow: var(--aurelia-shadow-lg);
   margin: 0.4rem 0 0.6rem;
   position: relative;
   z-index: 0;
@@ -1860,14 +1860,14 @@ img.ash-parallax {
   &:active { cursor: grabbing; }
 }
 /* Фон рамки в тон темы: иначе у .leaflet-container из leaflet.css (грузится позже) светлый #ddd */
-.ash-map.leaflet-container {
+.aurelia-map.leaflet-container {
   font-family: var(--bodyFont);
   background: color-mix(in srgb, var(--lightgray) 55%, var(--light));
 }
 /* Развёрнутая карта (кнопка «на весь экран»). Класс, а не Fullscreen API: на iPhone
    API для элементов нет. position: fixed привязывается к предку с transform/filter/
    contain, поэтому на время развёртывания обнуляем их у предков карты. */
-.ash-map.ash-map-full {
+.aurelia-map.aurelia-map-full {
   position: fixed;
   inset: 0;
   width: auto;
@@ -1878,7 +1878,7 @@ img.ash-parallax {
   border-radius: 0;
   z-index: 2000;
 }
-html.ash-map-lock {
+html.aurelia-map-lock {
   overflow: hidden;
   /* без резерва под скроллбар: иначе справа от карты на весь экран остаётся пустая полоса */
   scrollbar-gutter: auto;
@@ -1894,24 +1894,24 @@ html.ash-map-lock {
 /* Общие правила статейных картинок (img { margin: 1rem 0 }, .markdown-rendered img:
    рамка, margin-inline: auto, display: block) цепляют и слой карты — он сидел на 16px
    ниже центра. Leaflet сам позиционирует слой через transform. */
-.ash-map img.leaflet-image-layer {
+.aurelia-map img.leaflet-image-layer {
   margin: 0;
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
-.ash-map-fs a {
+.aurelia-map-fs a {
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
 }
-.ash-map-error {
+.aurelia-map-error {
   padding: 2rem;
   text-align: center;
   color: var(--gray);
 }
-.ash-map-hint {
+.aurelia-map-hint {
   text-align: center;
   font-family: var(--headerFont);
   font-size: 0.78rem;
@@ -1926,25 +1926,25 @@ html.ash-map-lock {
 .leaflet-popup-content-wrapper {
   background: var(--light) !important;
   color: var(--darkgray) !important;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
   border-radius: 12px !important;
-  box-shadow: var(--ash-shadow-lg) !important;
+  box-shadow: var(--aurelia-shadow-lg) !important;
 }
 .leaflet-popup-tip {
   background: var(--light) !important;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
 }
 .leaflet-popup-content {
   margin: 12px 16px !important;
   line-height: 1.5 !important;
 }
-.ash-map-popup {
+.aurelia-map-popup {
   & h3 {
     font-family: var(--headerFont);
     font-size: 1.05rem;
     font-weight: 700;
     margin: 0 0 0.3rem;
-    color: var(--ash-heading);
+    color: var(--aurelia-heading);
   }
   & p {
     margin: 0 0 0.55rem;
@@ -1961,80 +1961,80 @@ html.ash-map-lock {
 }
 
 /* Маркеры: золотые ромбы с пульсирующим кольцом */
-.ash-map-marker-wrap { background: transparent; border: none; }
-.ash-map-marker { position: relative; width: 18px; height: 18px; }
-.ash-map-marker .core {
+.aurelia-map-marker-wrap { background: transparent; border: none; }
+.aurelia-map-marker { position: relative; width: 18px; height: 18px; }
+.aurelia-map-marker .core {
   position: absolute;
   inset: 4px;
-  background: linear-gradient(135deg, #f6d68d, var(--ash-gold));
+  background: linear-gradient(135deg, #f6d68d, var(--aurelia-gold));
   transform: rotate(45deg);
   border-radius: 3px;
   border: 1px solid rgba(255, 243, 214, 0.9);
   box-shadow: 0 0 12px rgba(216, 168, 62, 0.85), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
-.ash-map-marker .ring {
+.aurelia-map-marker .ring {
   position: absolute;
   inset: -4px;
-  border: 1px solid var(--ash-gold);
+  border: 1px solid var(--aurelia-gold);
   border-radius: 50%;
-  animation: ash-marker-pulse 2.6s ease-out infinite;
+  animation: aurelia-marker-pulse 2.6s ease-out infinite;
 }
-@keyframes ash-marker-pulse {
+@keyframes aurelia-marker-pulse {
   0% { transform: scale(0.45); opacity: 0.95; }
   100% { transform: scale(1.7); opacity: 0; }
 }
 
 /* Кнопки зума в стиле темы */
 .leaflet-bar {
-  border: 1px solid var(--ash-gold-line) !important;
-  box-shadow: var(--ash-shadow-sm) !important;
+  border: 1px solid var(--aurelia-gold-line) !important;
+  box-shadow: var(--aurelia-shadow-sm) !important;
   border-radius: 10px !important;
   overflow: hidden;
 }
 .leaflet-bar a {
   background: var(--light) !important;
-  color: var(--ash-gold) !important;
-  border-bottom: 1px solid var(--ash-gold-line) !important;
+  color: var(--aurelia-gold) !important;
+  border-bottom: 1px solid var(--aurelia-gold-line) !important;
   font-family: var(--headerFont);
   font-weight: 700;
-  transition: background 0.25s var(--ash-ease), color 0.25s;
-  &:hover { background: var(--ash-gold-soft) !important; color: var(--dark) !important; }
+  transition: background 0.25s var(--aurelia-ease), color 0.25s;
+  &:hover { background: var(--aurelia-gold-soft) !important; color: var(--dark) !important; }
 }
 .leaflet-bar a.leaflet-disabled { color: var(--gray) !important; }
 .leaflet-control-attribution { display: none; }
 
 /* ─────────────────── Хроника: мега-таймлайн (страница-летопись) ────────── */
-.ash-chronicle {
+.aurelia-chronicle {
   margin: 2rem 0 0.6rem;
 }
 
 /* Головной блок: статистика кампании */
-.ash-chronicle-head {
+.aurelia-chronicle-head {
   margin-bottom: 2.8rem;
 }
-.ash-chronicle-stats {
+.aurelia-chronicle-stats {
   display: flex;
   justify-content: center;
   gap: 1.1rem;
   flex-wrap: wrap;
 }
-.ash-chronicle-stat {
+.aurelia-chronicle-stat {
   position: relative;
   min-width: 150px;
   padding: 1rem 1.4rem 0.95rem;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
   border-radius: 14px;
   background:
-    linear-gradient(165deg, var(--ash-gold-soft), transparent 62%),
-    var(--ash-card);
-  box-shadow: var(--ash-shadow-sm);
+    linear-gradient(165deg, var(--aurelia-gold-soft), transparent 62%),
+    var(--aurelia-card);
+  box-shadow: var(--aurelia-shadow-sm);
   text-align: center;
   overflow: hidden;
-  transition: transform 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease), border-color 0.3s var(--ash-ease);
+  transition: transform 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease), border-color 0.3s var(--aurelia-ease);
   &:hover {
     transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
-    box-shadow: var(--ash-shadow-lg), 0 0 0 3px var(--ash-gold-soft);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 55%, transparent);
+    box-shadow: var(--aurelia-shadow-lg), 0 0 0 3px var(--aurelia-gold-soft);
   }
   &::after {
     content: "✦";
@@ -2042,24 +2042,24 @@ html.ash-map-lock {
     right: 9px;
     top: 6px;
     font-size: 0.55rem;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     opacity: 0.75;
   }
 }
-.ash-chronicle-stat-big {
+.aurelia-chronicle-stat-big {
   display: block;
   font-family: var(--headerFont);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: 0.03em;
-  color: var(--ash-gold);
-  &.ash-date {
+  color: var(--aurelia-gold);
+  &.aurelia-date {
     font-size: 1.02rem;
     letter-spacing: 0.05em;
   }
 }
-.ash-chronicle-stat-small {
+.aurelia-chronicle-stat-small {
   display: block;
   margin-top: 0.3rem;
   font-family: var(--headerFont);
@@ -2071,7 +2071,7 @@ html.ash-map-lock {
 }
 
 /* Зигзаг: центральная золотая нить */
-.ash-chronicle-list {
+.aurelia-chronicle-list {
   list-style: none;
   margin: 0;
   padding: 0 !important;
@@ -2084,11 +2084,11 @@ html.ash-map-lock {
     bottom: 10px;
     width: 1px;
     margin-left: -0.5px;
-    background: linear-gradient(180deg, transparent, var(--ash-gold-line) 8%, var(--ash-gold-line) 92%, transparent);
+    background: linear-gradient(180deg, transparent, var(--aurelia-gold-line) 8%, var(--aurelia-gold-line) 92%, transparent);
   }
 }
 
-.ash-chronicle-item {
+.aurelia-chronicle-item {
   position: relative;
   box-sizing: border-box;
   width: 50%;
@@ -2105,17 +2105,17 @@ html.ash-map-lock {
     right: 0;
     width: 3rem;
     height: 1px;
-    background: linear-gradient(90deg, var(--ash-gold-line), transparent);
+    background: linear-gradient(90deg, var(--aurelia-gold-line), transparent);
   }
   &:nth-child(even)::before {
     right: auto;
     left: 0;
-    background: linear-gradient(270deg, var(--ash-gold-line), transparent);
+    background: linear-gradient(270deg, var(--aurelia-gold-line), transparent);
   }
 }
 
 /* Золотая печать с датой */
-.ash-chronicle-badge {
+.aurelia-chronicle-badge {
   position: absolute;
   top: 0;
   right: -2.1rem;
@@ -2130,22 +2130,22 @@ html.ash-map-lock {
   box-sizing: border-box;
   overflow: hidden; /* страховка: дата никогда не вылезает за круг */
   border-radius: 50%;
-  border: 1px solid var(--ash-gold);
+  border: 1px solid var(--aurelia-gold);
   background:
-    radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--ash-gold) 26%, transparent), transparent 68%),
+    radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--aurelia-gold) 26%, transparent), transparent 68%),
     var(--light);
-  box-shadow: 0 0 0 4px var(--light), 0 0 24px var(--ash-gold-soft), var(--ash-shadow-sm);
+  box-shadow: 0 0 0 4px var(--light), 0 0 24px var(--aurelia-gold-soft), var(--aurelia-shadow-sm);
 }
-.ash-chronicle-item:nth-child(even) .ash-chronicle-badge {
+.aurelia-chronicle-item:nth-child(even) .aurelia-chronicle-badge {
   right: auto;
   left: -2.1rem;
 }
 /* День/месяц/год внутри печати: жёсткий line-height 1.1 — стопка всегда
    по центру круга, ничего не вылезает. Размеры подобраны под диаметр
    4.2rem: день крупный, месяц/год читаемые. */
-.ash-chronicle-day,
-.ash-chronicle-month,
-.ash-chronicle-year {
+.aurelia-chronicle-day,
+.aurelia-chronicle-month,
+.aurelia-chronicle-year {
   display: block;
   width: 100%;
   max-width: 100%;
@@ -2153,56 +2153,56 @@ html.ash-map-lock {
   white-space: nowrap;
   line-height: 1.1;
 }
-.ash-chronicle-day {
+.aurelia-chronicle-day {
   font-family: var(--headerFont);
   font-weight: 700;
   font-size: 1.3rem;
-  color: var(--ash-heading);
+  color: var(--aurelia-heading);
 }
-.ash-chronicle-month {
+.aurelia-chronicle-month {
   font-family: var(--headerFont);
   font-size: 0.6rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: var(--ash-gold);
+  color: var(--aurelia-gold);
 }
-.ash-chronicle-year {
+.aurelia-chronicle-year {
   font-family: var(--headerFont);
   font-size: 0.64rem;
   font-weight: 600;
   /* мягкое золото вместо серого — виден на обеих темах */
-  color: color-mix(in srgb, var(--ash-gold) 58%, var(--gray));
+  color: color-mix(in srgb, var(--aurelia-gold) 58%, var(--gray));
 }
 /* АВТОВЫРАВНИВАНИЕ печати: набор полей любой (только год, день+месяц,
    всё сразу…) — флекс-колонка с justify-content:center центрирует любую
-   комбинацию, а классы ash-badge-N подбирают размер текста под число
+   комбинацию, а классы aurelia-badge-N подбирают размер текста под число
    строк. Одна строка — крупнее, две — средний, три — как было. */
-.ash-badge-1 .ash-chronicle-day,
-.ash-badge-1 .ash-chronicle-month,
-.ash-badge-1 .ash-chronicle-year {
+.aurelia-badge-1 .aurelia-chronicle-day,
+.aurelia-badge-1 .aurelia-chronicle-month,
+.aurelia-badge-1 .aurelia-chronicle-year {
   font-size: 1.06rem;
 }
-.ash-badge-2 .ash-chronicle-day {
+.aurelia-badge-2 .aurelia-chronicle-day {
   font-size: 1.18rem;
 }
-.ash-badge-2 .ash-chronicle-month,
-.ash-badge-2 .ash-chronicle-year {
+.aurelia-badge-2 .aurelia-chronicle-month,
+.aurelia-badge-2 .aurelia-chronicle-year {
   font-size: 0.68rem;
 }
 
 /* Карточка сессии */
-.ash-chronicle-card {
+.aurelia-chronicle-card {
   position: relative;
   isolation: isolate;
-  border: 1px solid var(--ash-gold-line);
+  border: 1px solid var(--aurelia-gold-line);
   border-radius: 16px;
   padding: 1.15rem 1.5rem 1.25rem;
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--lightgray) 55%, transparent), transparent 62%),
     var(--light);
-  box-shadow: var(--ash-shadow-sm);
-  transition: transform 0.4s var(--ash-ease), border-color var(--ash-dur) var(--ash-ease);
+  box-shadow: var(--aurelia-shadow-sm);
+  transition: transform 0.4s var(--aurelia-ease), border-color var(--aurelia-dur) var(--aurelia-ease);
   /* тень hover — на ::after, анимируется только opacity (без перерисовки теней) */
   &::after {
     content: "";
@@ -2212,22 +2212,22 @@ html.ash-map-lock {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    box-shadow: var(--ash-shadow-lg), 0 0 0 3px var(--ash-gold-soft);
-    transition: opacity 0.4s var(--ash-ease);
+    box-shadow: var(--aurelia-shadow-lg), 0 0 0 3px var(--aurelia-gold-soft);
+    transition: opacity 0.4s var(--aurelia-ease);
   }
   &:hover {
     transform: translateY(-4px);
-    border-color: color-mix(in srgb, var(--ash-gold) 60%, transparent);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 60%, transparent);
     &::after { opacity: 1; }
   }
 }
-.ash-chronicle-card h3 {
+.aurelia-chronicle-card h3 {
   margin: 0 0 0.4rem;
   font-size: 1.22rem;
   font-weight: 700;
-  color: var(--ash-heading);
+  color: var(--aurelia-heading);
 }
-.ash-chronicle-card p {
+.aurelia-chronicle-card p {
   margin: 0 0 0.75rem;
   font-size: 0.88rem;
   line-height: 1.6;
@@ -2236,31 +2236,31 @@ html.ash-map-lock {
 /* Фото внутри записи хроники: вставляется прямо в каллоут [!entry] как
    обычный embed Obsidian (![[Медиа/фото.jpg]]) или markdown-картинка.
    Картинка центрируется, получает золотую рамку и не вылезает за карточку. */
-.ash-chronicle-card img {
+.aurelia-chronicle-card img {
   display: block;
   max-width: 100%;
   height: auto;
   margin: 0.7rem auto 0.6rem;
   border-radius: 12px;
-  border: 1px solid var(--ash-gold-line);
-  box-shadow: var(--ash-shadow-sm);
+  border: 1px solid var(--aurelia-gold-line);
+  box-shadow: var(--aurelia-shadow-sm);
 }
-.ash-chronicle-more a {
+.aurelia-chronicle-more a {
   font-family: var(--headerFont);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.07em;
   color: var(--secondary);
   background-image: none;
-  transition: color 0.25s var(--ash-ease);
-  &:hover { color: var(--ash-gold); }
+  transition: color 0.25s var(--aurelia-ease);
+  &:hover { color: var(--aurelia-gold); }
 }
 
 /* Пустая лента летописи (ручной режим без записей) */
-.ash-chronicle-empty {
-  border: 1px dashed color-mix(in srgb, var(--ash-gold) 40%, transparent);
-  border-radius: var(--ash-radius);
-  background: var(--ash-card);
+.aurelia-chronicle-empty {
+  border: 1px dashed color-mix(in srgb, var(--aurelia-gold) 40%, transparent);
+  border-radius: var(--aurelia-radius);
+  background: var(--aurelia-card);
   padding: 1.5rem 1.7rem;
   text-align: center;
   font-family: var(--headerFont);
@@ -2270,15 +2270,15 @@ html.ash-map-lock {
   & code {
     font-family: var(--codeFont);
     font-size: 0.85em;
-    background: var(--ash-gold-soft);
+    background: var(--aurelia-gold-soft);
     padding: 0.1rem 0.35rem;
     border-radius: 6px;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
   }
 }
 
 /* Тело ручной записи летописи (перенесённый каллоут [!entry]) */
-.ash-chronicle-manual-body {
+.aurelia-chronicle-manual-body {
   font-size: 0.88rem;
   line-height: 1.6;
   color: var(--gray);
@@ -2289,13 +2289,13 @@ html.ash-map-lock {
     font-size: 0.85rem;
     color: var(--secondary);
     background-image: none;
-    &:hover { color: var(--ash-gold); }
+    &:hover { color: var(--aurelia-gold); }
   }
-  & em, & strong { color: var(--ash-heading); }
+  & em, & strong { color: var(--aurelia-heading); }
 }
 
 /* Компактный таймлайн на главной: ссылка на полную летопись */
-.ash-timeline-more {
+.aurelia-timeline-more {
   display: block;
   text-align: center;
   margin: -0.7rem 0 1.3rem;
@@ -2306,38 +2306,38 @@ html.ash-map-lock {
   text-transform: uppercase;
   color: var(--secondary);
   background-image: none !important;
-  transition: color 0.25s var(--ash-ease);
-  &:hover { color: var(--ash-gold); }
+  transition: color 0.25s var(--aurelia-ease);
+  &:hover { color: var(--aurelia-gold); }
 }
 
 @media all and ($mobile) {
-  .ash-chronicle-stats { gap: 0.6rem; }
-  .ash-chronicle-stat {
+  .aurelia-chronicle-stats { gap: 0.6rem; }
+  .aurelia-chronicle-stat {
     min-width: 0;
     flex: 1 1 30%;
     padding: 0.7rem 0.5rem 0.65rem;
     border-radius: 12px;
   }
-  .ash-chronicle-stat-big { font-size: 1.15rem; }
-  .ash-chronicle-stat-big.ash-date { font-size: 0.76rem; }
-  .ash-chronicle-stat-small { font-size: 0.56rem; letter-spacing: 0.08em; }
+  .aurelia-chronicle-stat-big { font-size: 1.15rem; }
+  .aurelia-chronicle-stat-big.aurelia-date { font-size: 0.76rem; }
+  .aurelia-chronicle-stat-small { font-size: 0.56rem; letter-spacing: 0.08em; }
 
   /* Лента: слева золотая нить с печатями-кружками, справа карточки.
      Верхний край карточки — строго на уровне верхнего края печати;
      ширина карточек одинаковая (вся свободная часть ряда), текст
      переносится, ничего ни на что не налезает. */
-  .ash-chronicle-list::before {
+  .aurelia-chronicle-list::before {
     left: 1.55rem;
     margin-left: -0.5px;
   }
-  .ash-chronicle-item,
-  .ash-chronicle-item:nth-child(even) {
+  .aurelia-chronicle-item,
+  .aurelia-chronicle-item:nth-child(even) {
     width: 100%;
     margin-left: 0;
     padding: 0 0 2.4rem 3.55rem;
   }
-  .ash-chronicle-badge,
-  .ash-chronicle-item:nth-child(even) .ash-chronicle-badge {
+  .aurelia-chronicle-badge,
+  .aurelia-chronicle-item:nth-child(even) .aurelia-chronicle-badge {
     left: 1.55rem;      /* центр печати = центр нити */
     top: 0;             /* верх печати = верх карточки */
     right: auto;
@@ -2345,58 +2345,58 @@ html.ash-map-lock {
     width: 3.1rem;
     height: 3.1rem;
   }
-  .ash-chronicle-day { font-size: 1.02rem; }
-  .ash-chronicle-month { font-size: 0.5rem; }
-  .ash-chronicle-year { font-size: 0.58rem; }
-  .ash-badge-1 .ash-chronicle-day,
-  .ash-badge-1 .ash-chronicle-month,
-  .ash-badge-1 .ash-chronicle-year {
+  .aurelia-chronicle-day { font-size: 1.02rem; }
+  .aurelia-chronicle-month { font-size: 0.5rem; }
+  .aurelia-chronicle-year { font-size: 0.58rem; }
+  .aurelia-badge-1 .aurelia-chronicle-day,
+  .aurelia-badge-1 .aurelia-chronicle-month,
+  .aurelia-badge-1 .aurelia-chronicle-year {
     font-size: 0.9rem;
   }
-  .ash-badge-2 .ash-chronicle-day { font-size: 0.98rem; }
-  .ash-badge-2 .ash-chronicle-month,
-  .ash-badge-2 .ash-chronicle-year { font-size: 0.58rem; }
+  .aurelia-badge-2 .aurelia-chronicle-day { font-size: 0.98rem; }
+  .aurelia-badge-2 .aurelia-chronicle-month,
+  .aurelia-badge-2 .aurelia-chronicle-year { font-size: 0.58rem; }
   /* Печать на мобиле: чуть плотнее, три строки по центру круга */
-  .ash-chronicle-badge {
+  .aurelia-chronicle-badge {
     gap: 1px;
     padding: 3px 1px;
   }
   /* Соединитель: от края до центра печати (не тянется под карточку) */
-  .ash-chronicle-item::before,
-  .ash-chronicle-item:nth-child(even)::before {
+  .aurelia-chronicle-item::before,
+  .aurelia-chronicle-item:nth-child(even)::before {
     left: 0;
     right: auto;
     top: 1.55rem;
     width: 1.55rem;
-    background: linear-gradient(90deg, var(--ash-gold-line), transparent);
+    background: linear-gradient(90deg, var(--aurelia-gold-line), transparent);
   }
   /* Карточки: компактнее, контент переносится, фото вписываются */
-  .ash-chronicle-card {
+  .aurelia-chronicle-card {
     padding: 0.95rem 1rem 1rem;
     box-sizing: border-box;
     min-width: 0;
   }
-  .ash-chronicle-card h3 {
+  .aurelia-chronicle-card h3 {
     font-size: 1.12rem;
     line-height: 1.35;
   }
-  .ash-chronicle-card p,
-  .ash-chronicle-manual-body {
+  .aurelia-chronicle-card p,
+  .aurelia-chronicle-manual-body {
     font-size: 0.85rem;
   }
 }
 
 /* ─────────────────────────── Таймлайн кампании ───────────────────────── */
-.ash-timeline {
+.aurelia-timeline {
   margin: 2.6rem 0 1.4rem;
 }
-.ash-timeline-title {
+.aurelia-timeline-title {
   font-family: var(--headerFont);
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--ash-gold);
+  color: var(--aurelia-gold);
   text-align: center;
   margin: 0 0 1.7rem;
   &::after {
@@ -2405,10 +2405,10 @@ html.ash-map-lock {
     width: 64px;
     height: 2px;
     margin: 0.6rem auto 0;
-    background: linear-gradient(90deg, transparent, var(--ash-gold), transparent);
+    background: linear-gradient(90deg, transparent, var(--aurelia-gold), transparent);
   }
 }
-.ash-timeline-list {
+.aurelia-timeline-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2420,48 +2420,48 @@ html.ash-map-lock {
     top: 6px;
     bottom: 6px;
     width: 1px;
-    background: linear-gradient(180deg, transparent, var(--ash-gold-line) 10%, var(--ash-gold-line) 90%, transparent);
+    background: linear-gradient(180deg, transparent, var(--aurelia-gold-line) 10%, var(--aurelia-gold-line) 90%, transparent);
   }
 }
-.ash-timeline-item {
+.aurelia-timeline-item {
   position: relative;
   padding: 0 0 1.4rem 40px;
 }
-.ash-timeline-dot {
+.aurelia-timeline-dot {
   position: absolute;
   left: 4px;
   top: 4px;
   width: 12px;
   height: 12px;
   background: var(--light);
-  border: 2px solid var(--ash-gold);
+  border: 2px solid var(--aurelia-gold);
   box-sizing: border-box;
   transform: rotate(45deg);
   border-radius: 2px;
-  box-shadow: 0 0 10px var(--ash-gold-soft);
+  box-shadow: 0 0 10px var(--aurelia-gold-soft);
 }
-.ash-timeline-date {
+.aurelia-timeline-date {
   display: block;
   font-family: var(--headerFont);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 0.72rem;
-  color: var(--ash-gold);
+  color: var(--aurelia-gold);
   margin-bottom: 0.35rem;
   /* выравнивание по центру ромбика и зазор до его угла */
   line-height: 1.4;
   padding-top: 2px;
   margin-left: 6px;
 }
-.ash-timeline-card {
+.aurelia-timeline-card {
   position: relative;
   isolation: isolate;
-  border: 1px solid var(--ash-gold-line);
-  border-radius: var(--ash-radius);
-  background: var(--ash-card);
+  border: 1px solid var(--aurelia-gold-line);
+  border-radius: var(--aurelia-radius);
+  background: var(--aurelia-card);
   padding: 0.85rem 1.1rem;
-  box-shadow: var(--ash-shadow-sm);
-  transition: border-color var(--ash-dur) var(--ash-ease), transform var(--ash-dur) var(--ash-ease);
+  box-shadow: var(--aurelia-shadow-sm);
+  transition: border-color var(--aurelia-dur) var(--aurelia-ease), transform var(--aurelia-dur) var(--aurelia-ease);
   &::after {
     content: "";
     position: absolute;
@@ -2470,11 +2470,11 @@ html.ash-map-lock {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    box-shadow: 0 0 0 3px var(--ash-gold-soft);
-    transition: opacity var(--ash-dur) var(--ash-ease);
+    box-shadow: 0 0 0 3px var(--aurelia-gold-soft);
+    transition: opacity var(--aurelia-dur) var(--aurelia-ease);
   }
   &:hover {
-    border-color: color-mix(in srgb, var(--ash-gold) 55%, transparent);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 55%, transparent);
     transform: translateX(5px);
     &::after { opacity: 1; }
   }
@@ -2491,7 +2491,7 @@ html.ash-map-lock {
 }
 
 @media all and ($mobile) {
-  .ash-map { height: 380px; }
+  .aurelia-map { height: 380px; }
 }
 
 /* ─────────── Правая колонка на мобильных и планшетах: ровные карточки ── */
@@ -2569,7 +2569,7 @@ html.ash-map-lock {
 
 /* ────── Десктоп: симметрия левой и правой панелей ───────────────────── */
 /* Ориентиры заданы пользователем: верхняя грань графа — на уровне верхнего
-   края названия «Пепел Эльдории», нижний край проводника — на уровне
+   края названия «Аурелия», нижний край проводника — на уровне
    нижнего края обратных ссылок. Оба сайдбара sticky height:100vh с
    padding 6rem/2rem, поэтому: explorer растягивается на оставшуюся высоту
    левой колонки (его низ = 100vh - 2rem), обратные ссылки — на оставшуюся
@@ -2617,14 +2617,14 @@ html.ash-map-lock {
     /* Аккордеон (max-height задаёт JS): transition должен работать и на
        планшетах (801–1199px) — раньше правило жило в $desktop, и на
        планшете раскрытие происходило мгновенным скачком без анимации */
-    transition: max-height 0.5s var(--ash-ease), opacity 0.4s var(--ash-ease);
+    transition: max-height 0.5s var(--aurelia-ease), opacity 0.4s var(--aurelia-ease);
   }
   /* Скроллбар дерева не должен мелькать во время анимации: правило живёт
      здесь (не в $desktop), потому что на планшетах (801–1199px) аккордеон
      тоже работает, а десктопный media-блок не применялся. Здесь же и фейд
      прозрачности свёрнутого дерева. ВАЖНО: при РАСКРЫТИИ класс collapsed
      снимается сразу, поэтому скроллбар на время анимации прячет JS
-     (инлайн overflow:hidden в ashAccordion, до конца анимации). */
+     (инлайн overflow:hidden в aureliaAccordion, до конца анимации). */
   .sidebar.left .explorer.collapsed .explorer-content {
     opacity: 0;
     overflow: hidden;
@@ -2648,7 +2648,7 @@ html.ash-map-lock {
     /* аккордеон: JS анимирует инлайн-кеп max-height синхронно со списком;
        border-color — подсветка границы как у проводника (базовое правило
        выше перекрывается этим — держим transition полным) */
-    transition: max-height 0.5s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+    transition: max-height 0.5s var(--aurelia-ease), border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
   }
   /* Свёрнутые ссылки: панель сжимается к заголовку (фон едет синхронно
      со списком — кеп задаёт и анимирует JS) */
@@ -2678,22 +2678,22 @@ html.ash-map-lock {
 /* ── Фоновый музыкальный плеер (над графом, в правой колонке) ─────────
    Стиль — как у поисковой пилюли и кнопок темы/чтения: золотая рамка,
    карточный фон, круглые кнопки. Название трека — тултип при наведении. */
-.ash-music {
+.aurelia-music {
   position: relative;
   display: flex;
   align-items: center;
   gap: 3px;
   padding: 4px 8px;
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 15%, transparent);
   border-radius: 999px;
   /* фон как у панели проводника, но ПЛОТНЫЙ: плеер висит над графом и
      карточками, полупрозрачная капсула давала просвечивание под иконками */
-  background-color: var(--ash-card-solid);
+  background-color: var(--aurelia-card-solid);
   background-image: linear-gradient(165deg, color-mix(in srgb, var(--lightgray) 30%, transparent), transparent 55%);
-  box-shadow: var(--ash-shadow-sm);
-  transition: border-color 0.35s var(--ash-ease);
+  box-shadow: var(--aurelia-shadow-sm);
+  transition: border-color 0.35s var(--aurelia-ease);
   &:hover {
-    border-color: color-mix(in srgb, var(--ash-gold) 30%, transparent);
+    border-color: color-mix(in srgb, var(--aurelia-gold) 30%, transparent);
   }
   & button {
     width: 32px;
@@ -2705,29 +2705,29 @@ html.ash-map-lock {
     background: transparent;
     border: none;
     border-radius: 50%;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     cursor: pointer;
     padding: 0;
-    transition: background var(--ash-dur-fast) var(--ash-ease), color var(--ash-dur-fast) var(--ash-ease), transform var(--ash-dur-fast) var(--ash-ease);
+    transition: background var(--aurelia-dur-fast) var(--aurelia-ease), color var(--aurelia-dur-fast) var(--aurelia-ease), transform var(--aurelia-dur-fast) var(--aurelia-ease);
     &:hover {
-      background: var(--ash-gold-soft);
+      background: var(--aurelia-gold-soft);
       color: var(--dark);
     }
-    &.ash-m-prev:active, &.ash-m-play:active, &.ash-m-next:active { transform: scale(0.97); }
+    &.aurelia-m-prev:active, &.aurelia-m-play:active, &.aurelia-m-next:active { transform: scale(0.97); }
     & svg {
       width: 16px;
       height: 16px;
       display: block;
     }
   }
-  & .ash-m-vol {
+  & .aurelia-m-vol {
     display: flex;
     align-items: center;
     gap: 4px;
     flex: 1;
     min-width: 0;
     padding: 0 2px 0 4px;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     & svg {
       width: 14px;
       height: 14px;
@@ -2736,11 +2736,11 @@ html.ash-map-lock {
     }
   }
   /* Мут: клик по иконке динамика — перечёркнутый вариант */
-  & .ash-m-vol .icon-off { display: none; }
+  & .aurelia-m-vol .icon-off { display: none; }
   &.muted {
-    & .ash-m-vol .icon-on { display: none; }
-    & .ash-m-vol .icon-off { display: block; }
-    & .ash-m-vol { color: var(--gray); }
+    & .aurelia-m-vol .icon-on { display: none; }
+    & .aurelia-m-vol .icon-off { display: block; }
+    & .aurelia-m-vol { color: var(--gray); }
     & input[type="range"] {
       background: color-mix(in srgb, var(--gray) 45%, transparent);
     }
@@ -2751,7 +2751,7 @@ html.ash-map-lock {
     width: 100%;
     height: 3px;
     border-radius: 2px;
-    background: linear-gradient(90deg, var(--ash-gold), var(--ash-gold-line));
+    background: linear-gradient(90deg, var(--aurelia-gold), var(--aurelia-gold-line));
     outline: none;
     cursor: pointer;
     &::-webkit-slider-thumb {
@@ -2759,41 +2759,41 @@ html.ash-map-lock {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--ash-gold);
+      background: var(--aurelia-gold);
       border: 1px solid color-mix(in srgb, #ffffff 60%, transparent);
-      box-shadow: 0 0 6px var(--ash-gold-soft);
+      box-shadow: 0 0 6px var(--aurelia-gold-soft);
     }
     &::-moz-range-thumb {
       width: 10px;
       height: 10px;
       border: 1px solid color-mix(in srgb, #ffffff 60%, transparent);
       border-radius: 50%;
-      background: var(--ash-gold);
+      background: var(--aurelia-gold);
     }
   }
   /* Бейдж мьюта — только на мобильной компактной кнопке, на десктопе скрыт */
-  & .ash-m-mute-badge { display: none; }
-  & .ash-music-title {
+  & .aurelia-m-mute-badge { display: none; }
+  & .aurelia-music-title {
     position: absolute;
     bottom: calc(100% + 8px);
     left: 50%;
     transform: translate(-50%, 4px);
     background: var(--light);
-    border: 1px solid var(--ash-gold-line);
+    border: 1px solid var(--aurelia-gold-line);
     border-radius: 10px;
     padding: 4px 12px;
     font-family: var(--headerFont);
     font-size: 0.72rem;
     letter-spacing: 0.04em;
-    color: var(--ash-heading);
+    color: var(--aurelia-heading);
     white-space: nowrap;
-    box-shadow: var(--ash-shadow-sm);
+    box-shadow: var(--aurelia-shadow-sm);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s var(--ash-ease), transform 0.25s var(--ash-ease);
+    transition: opacity 0.25s var(--aurelia-ease), transform 0.25s var(--aurelia-ease);
     z-index: 5;
   }
-  &:hover .ash-music-title {
+  &:hover .aurelia-music-title {
     opacity: 1;
     transform: translate(-50%, 0);
   }
@@ -2808,22 +2808,22 @@ html.ash-map-lock {
    на месте, его компенсация не меняется. На планшете/мобиле правая
    колонка — сетка, выравнивание по поиску не нужно. */
 @media all and ($desktop) {
-  .sidebar.right > .ash-music {
+  .sidebar.right > .aurelia-music {
     position: relative;
     top: 60.6px;
   }
-  .sidebar.right:has(> .ash-music) > .graph {
+  .sidebar.right:has(> .aurelia-music) > .graph {
     /* 125px (симметрия без плеера) − 42px (панель) − 19.2px (gap сайдбара) */
     margin-top: 64px;
   }
-  /* ash-soft прячет граф: его отступ под сдвинутый плеер переходит следующему блоку */
-  html.ash-soft .sidebar.right:has(> .ash-music) > .graph + * {
+  /* aurelia-soft прячет граф: его отступ под сдвинутый плеер переходит следующему блоку */
+  html.aurelia-soft .sidebar.right:has(> .aurelia-music) > .graph + * {
     margin-top: 64px;
   }
 }
 /* Планшет/мобиле: правая колонка — сетка, плеер занимает весь ряд */
 @media all and not ($desktop) {
-  .sidebar.right > .ash-music {
+  .sidebar.right > .aurelia-music {
     grid-column: 1 / -1;
     margin: 0;
   }
@@ -2834,11 +2834,11 @@ html.ash-map-lock {
    фейдом — выглядело как «граф появляется с задержкой»; убрано по просьбе) */
 
 /* ── Навигационный замок: панель проводника не дёргается при переходах ── */
-html.ash-nav-lock .explorer-content {
+html.aurelia-nav-lock .explorer-content {
   transition: none !important;
 }
 /* ── Аккордеоны: полоса прокрутки прячется ТОЛЬКО у анимируемой панели ────
-   Класс .ash-no-scrollbar вешает JS на КОНТЕНТ конкретной панели на всё
+   Класс .aurelia-no-scrollbar вешает JS на КОНТЕНТ конкретной панели на всё
    время её анимации (не на <html> — скроллбары соседних панелей не
    трогаются). Место под полосу постоянно зарезервировано
    (scrollbar-gutter) — ширина контента не меняется ни на пиксель. */
@@ -2846,22 +2846,22 @@ html.ash-nav-lock .explorer-content {
 .sidebar.right .backlinks ul.overflow {
   scrollbar-gutter: stable;
 }
-.ash-no-scrollbar {
+.aurelia-no-scrollbar {
   scrollbar-width: none; /* Firefox */
 }
-.ash-no-scrollbar::-webkit-scrollbar {
+.aurelia-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-/* Замки проводника при навигации (html.ash-exp-open/closed) ПЕРЕНЕСЕНЫ
+/* Замки проводника при навигации (html.aurelia-exp-open/closed) ПЕРЕНЕСЕНЫ
    В ПАКЕТ ТЕМЫ (Effects.css) — вместе с анимацией выплывания панели
    и предскрытием при загрузке. Один источник правды — пакет. */
 
 /* ─────────────────────────── Эффекты темы ──────────────────────────── */
 /* Слой эффектов не занимает места в потоке */
-.ash-fx { display: contents; }
+.aurelia-fx { display: contents; }
 
 /* Полоса прогресса чтения */
-.ash-scroll-progress {
+.aurelia-scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
@@ -2870,20 +2870,20 @@ html.ash-nav-lock .explorer-content {
   z-index: 300;
   pointer-events: none;
 }
-.ash-scroll-progress-bar {
+.aurelia-scroll-progress-bar {
   height: 100%;
   width: 100%;
   /* progress через scaleX (transform), а не width: width дёргает layout
      каждый кадр скролла, transform комбинируется на GPU без перерасчёта */
   transform: scaleX(0);
   transform-origin: 0 0;
-  background: linear-gradient(90deg, var(--ash-gold), var(--ash-violet) 80%);
+  background: linear-gradient(90deg, var(--aurelia-gold), var(--aurelia-violet) 80%);
   box-shadow: 0 0 12px rgba(216, 168, 62, 0.55);
   transition: transform 0.15s linear;
 }
 
 /* Кнопка «наверх» */
-.ash-top {
+.aurelia-top {
   position: fixed;
   right: 1.6rem;
   bottom: 1.6rem;
@@ -2891,8 +2891,8 @@ html.ash-nav-lock .explorer-content {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid var(--ash-gold-line);
-  color: var(--ash-gold);
+  border: 1px solid var(--aurelia-gold-line);
+  color: var(--aurelia-gold);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2900,17 +2900,17 @@ html.ash-nav-lock .explorer-content {
   opacity: 0;
   transform: translateY(14px) scale(0.85);
   pointer-events: none;
-  box-shadow: var(--ash-shadow-lg);
-  transition: opacity 0.4s var(--ash-ease), transform 0.45s var(--ash-spring), border-color 0.3s, box-shadow 0.3s, color 0.3s;
-  &.ash-show {
+  box-shadow: var(--aurelia-shadow-lg);
+  transition: opacity 0.4s var(--aurelia-ease), transform 0.45s var(--aurelia-spring), border-color 0.3s, box-shadow 0.3s, color 0.3s;
+  &.aurelia-show {
     opacity: 1;
     transform: translateY(0) scale(1);
     pointer-events: auto;
   }
   &:hover {
-    border-color: var(--ash-gold);
+    border-color: var(--aurelia-gold);
     color: var(--dark);
-    box-shadow: 0 0 0 5px var(--ash-gold-soft), 0 10px 30px -8px rgba(216, 168, 62, 0.5);
+    box-shadow: 0 0 0 5px var(--aurelia-gold-soft), 0 10px 30px -8px rgba(216, 168, 62, 0.5);
     transform: translateY(-4px) scale(1.05);
   }
   &:active { transform: scale(0.94); }
@@ -2918,60 +2918,60 @@ html.ash-nav-lock .explorer-content {
 
 /* ── Появление контента (reveal) ───────────────────────────────────────
    Два уровня скрытия:
-   1) структурное предскрытие с САМОГО ПЕРВОГО КАДРА: html.ash-js ставится
+   1) структурное предскрытие с САМОГО ПЕРВОГО КАДРА: html.aurelia-js ставится
       скриптом темы в <head> до парсинга body, поэтому контент ни разу не
       успевает отрисоваться видимым. Раньше атрибут вешался только в
       DOMContentLoaded — первый экран успевал «выпасть» из прозрачности
       (флеш при каждой загрузке и каждой SPA-навигации);
-   2) data-ash-reveal (ставит JS) — для элементов вне структурного набора
+   2) data-aurelia-reveal (ставит JS) — для элементов вне структурного набора
       (например, хроника, собранная на клиенте).
-   transition — ТОЛЬКО на .ash-revealed: скрытие мгновенное (без обратного
+   transition — ТОЛЬКО на .aurelia-revealed: скрытие мгновенное (без обратного
    фейда), появление плавное. p:has(img) исключён: пустой абзац-обёртка
    картинки не имеет высоты до загрузки, JS его не помечает — остался бы
    скрытым навсегда. */
-html.ash-js article .markdown-rendered > *:not(p:has(img)):not(.ash-map),
-html.ash-js li.section-li,
-html.ash-js .backlinks li,
-html.ash-js li.ash-chronicle-item {
+html.aurelia-js article .markdown-rendered > *:not(p:has(img)):not(.aurelia-map),
+html.aurelia-js li.section-li,
+html.aurelia-js .backlinks li,
+html.aurelia-js li.aurelia-chronicle-item {
   opacity: 0;
   transform: translateY(12px);
 }
-[data-ash-reveal] {
+[data-aurelia-reveal] {
   opacity: 0;
   transform: translateY(12px);
 }
-[data-ash-reveal].ash-revealed {
+[data-aurelia-reveal].aurelia-revealed {
   /* !important: структурное предскрытие выше по специфичности
-     (html.ash-js article .markdown-rendered > * = 0,2,3 против 0,2,0) —
+     (html.aurelia-js article .markdown-rendered > * = 0,2,3 против 0,2,0) —
      без него раскрытие не побеждало и контент оставался скрытым */
   opacity: 1 !important;
   transform: none !important;
-  transition: opacity 0.6s var(--ash-ease), transform 0.6s var(--ash-ease);
+  transition: opacity 0.6s var(--aurelia-ease), transform 0.6s var(--aurelia-ease);
 }
 
 /* ── Появление панелей правой колонки при загрузке страницы ────────────
    Оглавление, обратные ссылки и граф раньше были видны с первого кадра,
    пока весь контент плавно проявлялся после load — страница «выскакивала»
-   рывком. Теперь панели скрыты с первого кадра (html.ash-js ставится в
+   рывком. Теперь панели скрыты с первого кадра (html.aurelia-js ставится в
    head до парсинга) и проявляются той же волной, что и текст: класс
-   ash-revealed вешает JS после window load (при SPA-навигациях панели уже
+   aurelia-revealed вешает JS после window load (при SPA-навигациях панели уже
    помечены и не мигают). */
-html.ash-js .sidebar.right > .toc:not(.ash-revealed),
-html.ash-js .sidebar.right > .backlinks:not(.ash-revealed),
-html.ash-js .sidebar.right > .graph:not(.ash-revealed),
-html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
+html.aurelia-js .sidebar.right > .toc:not(.aurelia-revealed),
+html.aurelia-js .sidebar.right > .backlinks:not(.aurelia-revealed),
+html.aurelia-js .sidebar.right > .graph:not(.aurelia-revealed),
+html.aurelia-js .sidebar.right > .aurelia-music:not(.aurelia-revealed) {
   opacity: 0;
   transform: translateY(12px);
 }
-.sidebar.right > .toc.ash-revealed,
-.sidebar.right > .backlinks.ash-revealed,
-.sidebar.right > .graph.ash-revealed,
-.sidebar.right > .ash-music.ash-revealed {
+.sidebar.right > .toc.aurelia-revealed,
+.sidebar.right > .backlinks.aurelia-revealed,
+.sidebar.right > .graph.aurelia-revealed,
+.sidebar.right > .aurelia-music.aurelia-revealed {
   opacity: 1;
   transform: none;
   /* transition включает и border-color/box-shadow — иначе reveal-переход
      перекрывал бы базовую подсветку границ панелей (как у проводника) */
-  transition: opacity 0.6s var(--ash-ease), transform 0.6s var(--ash-ease), border-color 0.35s var(--ash-ease), box-shadow 0.35s var(--ash-ease);
+  transition: opacity 0.6s var(--aurelia-ease), transform 0.6s var(--aurelia-ease), border-color 0.35s var(--aurelia-ease), box-shadow 0.35s var(--aurelia-ease);
 }
 
 /* ─────────────────────────── Режим чтения ──────────────────────────── */
@@ -2982,7 +2982,7 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
 
 /* ─────────────────────────── Плавные границы ───────────────────────── */
 .page, .sidebar, .center, article, .callout, .page-listing li {
-  transition: background-color 0.5s var(--ash-ease), border-color 0.5s var(--ash-ease), color 0.4s var(--ash-ease);
+  transition: background-color 0.5s var(--aurelia-ease), border-color 0.5s var(--aurelia-ease), color 0.4s var(--aurelia-ease);
 }
 
 /* ─────────────────────────── Доступность ───────────────────────────── */
@@ -2996,19 +2996,19 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
   }
-  [data-ash-reveal] { opacity: 1 !important; transform: none !important; }
-  /* Без JS-раскрытия (ASH.reduced) атрибуты не ставятся — структурное
+  [data-aurelia-reveal] { opacity: 1 !important; transform: none !important; }
+  /* Без JS-раскрытия (AURELIA.reduced) атрибуты не ставятся — структурное
      предскрытие тоже отключаем, иначе контент останется невидимым */
-  html.ash-js article .markdown-rendered > *:not(p:has(img)),
-  html.ash-js li.section-li,
-  html.ash-js .backlinks li,
-  html.ash-js li.ash-chronicle-item {
+  html.aurelia-js article .markdown-rendered > *:not(p:has(img)),
+  html.aurelia-js li.section-li,
+  html.aurelia-js .backlinks li,
+  html.aurelia-js li.aurelia-chronicle-item {
     opacity: 1 !important;
     transform: none !important;
   }
-  img.ash-parallax { animation: none; }
-  /* слой карты Leaflet держится на inline-transform — его не трогаем (как в ash-soft) */
-  html.ash-js article .markdown-rendered img:not(.leaflet-image-layer) {
+  img.aurelia-parallax { animation: none; }
+  /* слой карты Leaflet держится на inline-transform — его не трогаем (как в aurelia-soft) */
+  html.aurelia-js article .markdown-rendered img:not(.leaflet-image-layer) {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
@@ -3031,9 +3031,9 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
 
   h1.article-title { font-size: 2rem; }
   .markdown-rendered > p:first-child:first-letter { font-size: 2.9em; }
-  img.ash-parallax { height: 200px; }
-  .ash-top { right: 1rem; bottom: 1rem; width: 42px; height: 42px; }
-  body.ash-hero-title .center h1.article-title {
+  img.aurelia-parallax { height: 200px; }
+  .aurelia-top { right: 1rem; bottom: 1rem; width: 42px; height: 42px; }
+  body.aurelia-hero-title .center h1.article-title {
     font-size: 2.2rem;
     /* перелив отключаем: на мобильных GPU-бюджет мал, а бесконечная
        анимация background-position держит постоянный repaint.
@@ -3074,20 +3074,20 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     height: 40px;
     min-width: 40px;
     box-sizing: border-box;
-    border: 1px solid var(--ash-gold-line) !important;
+    border: 1px solid var(--aurelia-gold-line) !important;
     border-radius: 50% !important;
-    background-color: var(--ash-card-solid) !important;
+    background-color: var(--aurelia-card-solid) !important;
     background-image: none !important;
-    box-shadow: var(--ash-shadow-sm);
-    color: var(--ash-gold);
+    box-shadow: var(--aurelia-shadow-sm);
+    color: var(--aurelia-gold);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0;
     margin: 0;
     cursor: pointer;
-    transition: border-color 0.3s var(--ash-ease), background-color 0.3s var(--ash-ease);
-    &:active { background-color: var(--ash-gold-soft) !important; }
+    transition: border-color 0.3s var(--aurelia-ease), background-color 0.3s var(--aurelia-ease);
+    &:active { background-color: var(--aurelia-gold-soft) !important; }
     & svg { width: 18px; height: 18px; display: block; margin: 0; }
   }
   /* Запас под тень, сглаженный край и «магнит» темы (до ±4px) кнопки-бургера:
@@ -3117,10 +3117,10 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     transform: translateX(calc(100% + 2rem)) !important;
     transition: none !important;
   }
-  /* Анимация появления проводника (ash-explorer-in: translateY + scale) на мобиле
+  /* Анимация появления проводника (aurelia-explorer-in: translateY + scale) на мобиле
      сжимала кружок-бургер, а transform на .explorer делал его опорой для fixed-панели:
      панель на 0.7 с вставала на кнопку и потом уезжала. На мобиле блок не анимируем. */
-  .sidebar.left .explorer.nav-files-container.ash-tree-initial {
+  .sidebar.left .explorer.nav-files-container.aurelia-tree-initial {
     animation: none;
   }
 
@@ -3192,10 +3192,10 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
      слева от кнопки поиска. Управление прежнее: тап по плей — плей/пауза,
      двойной тап — следующий трек, долгое нажатие — мут (бейдж в углу
      кнопки плей). */
-  .sidebar.right > .ash-music {
+  .sidebar.right > .aurelia-music {
     display: none;
   }
-  .ash-music.ash-music-mobile {
+  .aurelia-music.aurelia-music-mobile {
     position: relative;
     width: auto;
     height: 40px;
@@ -3208,11 +3208,11 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
        Три кнопки плеера — одна группа с ОДНОЙ цельной обводкой по
        внешнему контуру (как пилюля поиска). Внутренних рамок у кнопок
        нет — именно двойные рамки давали «рваный» край. */
-    border: 1px solid var(--ash-gold-line) !important;
+    border: 1px solid var(--aurelia-gold-line) !important;
     border-radius: 999px !important;
-    background-color: var(--ash-card-solid) !important;
+    background-color: var(--aurelia-card-solid) !important;
     background-image: none !important;
-    box-shadow: var(--ash-shadow-sm);
+    box-shadow: var(--aurelia-shadow-sm);
     overflow: hidden;
     & button {
       width: 40px;
@@ -3230,19 +3230,19 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
       /* svg — БЕЗ display: display:block на ВСЕХ иконках ломал
          переключение play/pause (показывались обе сразу) */
       & svg { width: 16px; height: 16px; }
-      &:active { background-color: var(--ash-gold-soft) !important; }
+      &:active { background-color: var(--aurelia-gold-soft) !important; }
     }
     /* Скругления по краям капсулы: активная подсветка не должна
        вылезать за контур группы */
     & button:first-child { border-radius: 999px 0 0 999px !important; }
     & button:last-child { border-radius: 0 999px 999px 0 !important; }
     /* якорь для бейджа мьюта — он в углу КНОПКИ плей, не всей группы */
-    & .ash-m-play { position: relative; }
-    & .ash-m-vol { display: none; }
-    & .ash-music-title { display: none; }
+    & .aurelia-m-play { position: relative; }
+    & .aurelia-m-vol { display: none; }
+    & .aurelia-music-title { display: none; }
   }
   /* Бейдж мьюта на мобильной кнопке: маленький перечёркнутый динамик */
-  .ash-music.ash-music-mobile .ash-m-mute-badge {
+  .aurelia-music.aurelia-music-mobile .aurelia-m-mute-badge {
     position: absolute;
     right: -2px;
     bottom: -2px;
@@ -3250,16 +3250,16 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
     height: 14px;
     border-radius: 50%;
     background: var(--light);
-    border: 1px solid var(--ash-gold-line);
+    border: 1px solid var(--aurelia-gold-line);
     display: none;
     align-items: center;
     justify-content: center;
-    color: var(--ash-gold);
+    color: var(--aurelia-gold);
     svg { width: 9px; height: 9px; }
   }
   /* специфичность выше, чем у правила скрытия (0,3,0) — иначе бейдж
      никогда не показывался бы даже при мьюте */
-  .ash-music.ash-music-mobile.muted .ash-m-mute-badge {
+  .aurelia-music.aurelia-music-mobile.muted .aurelia-m-mute-badge {
     display: flex;
   }
   .search-button {
@@ -3295,7 +3295,7 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
   }
 
   /* Предскрытие панели проводника при загрузке — ПЕРЕНЕСЕНО В ПАКЕТ
-     (Effects.css, html.ash-js:not(.ash-ready) .explorer-content). */
+     (Effects.css, html.aurelia-js:not(.aurelia-ready) .explorer-content). */
 
   /* Проводник на мобиле (карточка справа, выезд с анимацией) — ПЕРЕНЕСЁН
      В ПАКЕТ (Effects.css): .explorer.nav-files-container .explorer-content
@@ -3313,7 +3313,7 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
      ---
 
    Работает на ЛЮБОЙ странице (index.md и Хроники/Летопись.md уже настроены).
-   Селектор: body.ash-hero-title .center h1.article-title { @include ash-hero-title; }
+   Селектор: body.aurelia-hero-title .center h1.article-title { @include aurelia-hero-title; }
    (раздел «Главная (index)»). На мобильных размер и выключение шиммера
    задаются правилом в мобильном media-блоке — он уже ловит все страницы
    с параметром, ничего дописывать не нужно. */
@@ -3321,19 +3321,19 @@ html.ash-js .sidebar.right > .ash-music:not(.ash-revealed) {
 /* ══════════════════════════════════════════════════════════════════════
    ВХОДНАЯ СТРАНИЦА («ВОРОТА») — полноэкранный заслон при заходе на сайт.
    Тексты и кнопка — в content/Вход.md (frontmatter: gate-part-1/2,
-   gate-button, gate-once, gate: false — выключить). Пока html.ash-gated —
-   сайт скрыт (без «мигания» интерфейса); html.ash-gate-ready — ворота
+   gate-button, gate-once, gate: false — выключить). Пока html.aurelia-gated —
+   сайт скрыт (без «мигания» интерфейса); html.aurelia-gate-ready — ворота
    построены. Клик по кнопке = вход: музыка + плавное растворение ворот.
    ══════════════════════════════════════════════════════════════════════ */
-html.ash-gated {
+html.aurelia-gated {
   overflow: hidden;
 }
 /* сайт за воротами не виден с самого первого кадра */
-html.ash-gated:not(.ash-gate-ready) #quartz-root {
+html.aurelia-gated:not(.aurelia-gate-ready) #quartz-root {
   visibility: hidden;
 }
 
-.ash-gate {
+.aurelia-gate {
   position: fixed;
   inset: 0;
   z-index: 200000;
@@ -3342,12 +3342,12 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
   justify-content: center;
   overflow: hidden;
   background:
-    radial-gradient(1100px 720px at 88% -12%, color-mix(in srgb, var(--ash-violet) 9%, transparent), transparent 62%),
-    radial-gradient(900px 640px at -8% 108%, var(--ash-gold-soft), transparent 58%),
+    radial-gradient(1100px 720px at 88% -12%, color-mix(in srgb, var(--aurelia-violet) 9%, transparent), transparent 62%),
+    radial-gradient(900px 640px at -8% 108%, var(--aurelia-gold-soft), transparent 58%),
     var(--light);
-  transition: opacity 1.15s var(--ash-ease);
+  transition: opacity 1.15s var(--aurelia-ease);
 }
-:root[saved-theme="dark"] .ash-gate {
+:root[saved-theme="dark"] .aurelia-gate {
   background:
     radial-gradient(1200px 760px at 88% -12%, rgba(138, 111, 209, 0.1), transparent 62%),
     radial-gradient(960px 680px at -8% 112%, rgba(220, 174, 71, 0.07), transparent 58%),
@@ -3355,7 +3355,7 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
     var(--light);
 }
 /* зерно — та же кинематографичная плёнка, что и на сайте */
-.ash-gate::before {
+.aurelia-gate::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -3364,23 +3364,23 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* мягкое дыхание золотого света за текстом */
-.ash-gate-glow {
+.aurelia-gate-glow {
   position: absolute;
   left: 50%;
   top: 42%;
   width: min(74vw, 920px);
   height: min(74vw, 920px);
   transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ash-gold) 10%, transparent), transparent 72%);
-  animation: ash-gate-breathe 7s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--aurelia-gold) 10%, transparent), transparent 72%);
+  animation: aurelia-gate-breathe 7s ease-in-out infinite alternate;
   pointer-events: none;
 }
-@keyframes ash-gate-breathe {
+@keyframes aurelia-gate-breathe {
   from { opacity: 0.45; transform: translate(-50%, -50%) scale(1); }
   to { opacity: 0.85; transform: translate(-50%, -50%) scale(1.07); }
 }
 
-.ash-gate-stage {
+.aurelia-gate-stage {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -3391,11 +3391,11 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
   padding: 2rem 1rem;
   box-sizing: border-box;
   text-align: center;
-  transition: transform 1.15s var(--ash-ease), filter 1.15s var(--ash-ease);
+  transition: transform 1.15s var(--aurelia-ease), filter 1.15s var(--aurelia-ease);
 }
 
 /* Фразы живут в одной ячейке сетки: вторая встаёт точно на место первой */
-.ash-gate-phrase {
+.aurelia-gate-phrase {
   grid-area: 1 / 1;
   margin: 0;
   opacity: 0;
@@ -3406,18 +3406,18 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
     transform 1.7s cubic-bezier(0.16, 1, 0.3, 1),
     filter 1.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ash-gate-p1 {
+.aurelia-gate-p1 {
   font-family: var(--titleFont);
   font-size: clamp(2.1rem, 6.5vw, 4.4rem);
   line-height: 1.15;
   letter-spacing: 0.02em;
-  background: linear-gradient(112deg, var(--ash-gold), color-mix(in srgb, var(--ash-gold) 58%, #fff8e6) 55%, var(--ash-gold));
+  background: linear-gradient(112deg, var(--aurelia-gold), color-mix(in srgb, var(--aurelia-gold) 58%, #fff8e6) 55%, var(--aurelia-gold));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: blur(9px) drop-shadow(0 12px 34px color-mix(in srgb, var(--ash-gold) 22%, transparent));
+  filter: blur(9px) drop-shadow(0 12px 34px color-mix(in srgb, var(--aurelia-gold) 22%, transparent));
 }
-.ash-gate-p2 {
+.aurelia-gate-p2 {
   /* тот же декоративный титульный шрифт, что у первой фразы */
   font-family: var(--titleFont);
   font-size: clamp(1.55rem, 4.6vw, 3rem);
@@ -3425,30 +3425,30 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
   letter-spacing: 0.03em;
   color: var(--dark);
 }
-.ash-gate-phrase.ash-in {
+.aurelia-gate-phrase.aurelia-in {
   opacity: 1;
   transform: translateX(0);
   filter: none;
 }
-.ash-gate-phrase.ash-out {
+.aurelia-gate-phrase.aurelia-out {
   opacity: 0;
   transform: translateX(34px);
   filter: blur(5px);
   transition-duration: 1.05s;
 }
 
-.ash-gate-button-slot {
+.aurelia-gate-button-slot {
   grid-area: 2 / 1;
   margin-top: clamp(2.2rem, 5vh, 3.6rem);
 }
-.ash-gate-enter {
+.aurelia-gate-enter {
   font-family: var(--headerFont);
   font-size: 1.22rem;
   font-weight: 600;
   letter-spacing: 0.07em;
-  color: var(--ash-gold);
+  color: var(--aurelia-gold);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--ash-gold) 46%, transparent);
+  border: 1px solid color-mix(in srgb, var(--aurelia-gold) 46%, transparent);
   border-radius: 999px;
   padding: 0.9rem 2.9rem;
   cursor: pointer;
@@ -3457,51 +3457,51 @@ html.ash-gated:not(.ash-gate-ready) #quartz-root {
   transition:
     opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
     transform 1.2s cubic-bezier(0.16, 1, 0.3, 1),
-    background 0.35s var(--ash-ease),
-    color 0.35s var(--ash-ease),
-    border-color 0.35s var(--ash-ease),
-    box-shadow 0.35s var(--ash-ease);
+    background 0.35s var(--aurelia-ease),
+    color 0.35s var(--aurelia-ease),
+    border-color 0.35s var(--aurelia-ease),
+    box-shadow 0.35s var(--aurelia-ease);
 }
-.ash-gate-enter.ash-in {
+.aurelia-gate-enter.aurelia-in {
   opacity: 1;
   transform: translateY(0);
 }
-.ash-gate-enter:hover,
-.ash-gate-enter:focus-visible {
-  background: var(--ash-gold);
+.aurelia-gate-enter:hover,
+.aurelia-gate-enter:focus-visible {
+  background: var(--aurelia-gold);
   color: var(--dark);
-  border-color: var(--ash-gold);
-  box-shadow: 0 0 38px color-mix(in srgb, var(--ash-gold) 40%, transparent);
+  border-color: var(--aurelia-gold);
+  box-shadow: 0 0 38px color-mix(in srgb, var(--aurelia-gold) 40%, transparent);
   outline: none;
 }
 
 /* Выход: ворота растворяются, сцена уходит вверх и в мягкий расфокус */
-.ash-gate.ash-exit {
+.aurelia-gate.aurelia-exit {
   opacity: 0;
 }
-.ash-gate-stage.ash-exit {
+.aurelia-gate-stage.aurelia-exit {
   transform: translateY(-28px);
   filter: blur(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ash-gate-glow { animation: none; }
-  .ash-gate-phrase,
-  .ash-gate-phrase.ash-in,
-  .ash-gate-phrase.ash-out,
-  .ash-gate-enter,
-  .ash-gate-enter.ash-in {
+  .aurelia-gate-glow { animation: none; }
+  .aurelia-gate-phrase,
+  .aurelia-gate-phrase.aurelia-in,
+  .aurelia-gate-phrase.aurelia-out,
+  .aurelia-gate-enter,
+  .aurelia-gate-enter.aurelia-in {
     transition: none;
   }
-  .ash-gate-phrase {
+  .aurelia-gate-phrase {
     opacity: 1;
     transform: none;
     filter: none;
   }
-  .ash-gate-enter {
+  .aurelia-gate-enter {
     opacity: 1;
     transform: none;
   }
-  .ash-gate.ash-exit { transition: none; }
-  .ash-gate-stage.ash-exit { transition: none; }
+  .aurelia-gate.aurelia-exit { transition: none; }
+  .aurelia-gate-stage.aurelia-exit { transition: none; }
 }

@@ -43,8 +43,8 @@
   },
   "dependencies": {
     "@clack/prompts": "^0.11.0",
-    "@eldoria/ashes-theme": "file:eldoria-ashes-theme-1.7.21.tgz",
-    "@eldoria/footer": "file:plugins/eldoria-footer/eldoria-footer-1.0.0.tgz",
+    "@aurelia-wiki/footer": "file:plugins/aurelia-footer/aurelia-wiki-footer-1.0.0.tgz",
+    "@aurelia-wiki/theme": "file:aurelia-wiki-theme-1.7.21.tgz",
     "@floating-ui/dom": "^1.7.4",
     "@myriaddreamin/rehype-typst": "^0.6.0",
     "@napi-rs/simple-git": "0.1.22",

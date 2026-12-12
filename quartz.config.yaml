@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 # ═══════════════════════════════════════════════════════════════
-#  «Пепел Эльдории» — тёмное фэнтези-оформление для D&D-кампании
-#  Тема: plugins/ashes-theme + quartz/styles/custom.scss
+#  «Аурелия» — тёмное фэнтези-оформление для D&D-кампании
+#  Тема: пакет @aurelia-wiki/theme (tgz в корне) + quartz/styles/custom.scss
 # ═══════════════════════════════════════════════════════════════
 configuration:
   pageTitle: Аурелия
@@ -213,7 +213,7 @@ plugins:
       condition: not-index
   - source: "@quartz-community/comments"
     enabled: false
-  - source: "@eldoria/footer"
+  - source: "@aurelia-wiki/footer"
     enabled: true
     options:
       links:
@@ -266,8 +266,8 @@ plugins:
     enabled: false
   # ── Тема кампании (анимации, эффекты, переходы) ─────────────
   # npm-пакет: работает и на Windows без symlink-прав.
-  # Установка: npm install ./eldoria-ashes-theme-1.0.0.tgz
-  - source: "@eldoria/ashes-theme"
+  # Установка: npm install ./aurelia-wiki-theme-1.7.21.tgz
+  - source: "@aurelia-wiki/theme"
     enabled: true
     layout:
       position: beforeBody

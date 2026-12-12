@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════
-//  ФУТЕР КАМПАНИИ «Пепел Эльдории»
+//  ФУТЕР ВИКИ «Аурелия»
 //
 //  Раньше здесь было зашитое в плагине @quartz-community/footer
 //  «Создано с помощью Quartz v5.0.0 © 2026» — без возможности правки.
@@ -32,7 +32,7 @@ const Footer: QuartzComponentConstructor = (opts?: any) => {
     const line = FOOTER_TEXT + " \u00A9 " + year
     return h("footer", {}, [
       h("p", {}, line),
-      FOOTER_SUBTEXT ? h("p", { class: "eldoria-footer-sub" }, FOOTER_SUBTEXT) : null,
+      FOOTER_SUBTEXT ? h("p", { class: "aurelia-footer-sub" }, FOOTER_SUBTEXT) : null,
       h(
         "ul",
         {},

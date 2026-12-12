@@ -1,7 +1,7 @@
 # Аурелия — вики мира на Quartz v5
 
 ## Что это
-Сайт-вики авторского фэнтези-мира «Аурелия» для D&D-кампании, всё на русском. Форк Quartz v5 (ветка `v5`): заметки пишутся в Obsidian в `content/`, Quartz собирает из них статический сайт в `public/`. Оформление — тема «Пепел Эльдории»: пакет `@eldoria/ashes-theme` из tgz плюс `quartz/styles/custom.scss`, и свой плагин-футер.
+Сайт-вики авторского фэнтези-мира «Аурелия» для D&D-кампании, всё на русском. Форк Quartz v5 (ветка `v5`): заметки пишутся в Obsidian в `content/`, Quartz собирает из них статический сайт в `public/`. Оформление — тема «Аурелия»: пакет `@aurelia-wiki/theme` из tgz плюс `quartz/styles/custom.scss`, и свой плагин-футер.
 
 Два вида работы:
 - **Лор** — markdown в `content/`. Канон мира пишет автор. Воркеры не придумывают факты о мире без прямой просьбы: правят разметку, ссылки `[[...]]`, frontmatter, структуру папок.
@@ -36,9 +36,9 @@
 Текст, который воркер вставляет дословно (комментарии, строки), не должен содержать то, что «Готово, когда» ищет grep'ом как отсутствующее.
 
 Пример:
-> **Цель:** убрать из `quartz.config.yaml` устаревшие комментарии про `plugins/ashes-theme` и tgz версии 1.0.0.
+> **Цель:** убрать из `quartz.config.yaml` устаревшие комментарии про `plugins/aurelia-theme` и tgz версии 1.0.0.
 > **Прочитать:** `quartz.config.yaml` (строки 1–5 и 264–267).
-> **Готово, когда:** `grep -nE "plugins/ashes-theme|1\.0\.0\.tgz" quartz.config.yaml` ничего не находит, `npm run build` завершается без ошибок.
+> **Готово, когда:** `grep -nE "plugins/aurelia-theme|1\.0\.0\.tgz" quartz.config.yaml` ничего не находит, `npm run build` завершается без ошибок.
 
 ### Приёмка
 - Перед тем как принять результат воркера, оркестратор сам запускает проверку «Готово, когда».
@@ -69,8 +69,8 @@ quartz/                     движок Quartz v5 (upstream). Наши прав
   styles/custom.scss        основное оформление (~3.3k строк)
   static/                   шрифты, leaflet (карты), music
   plugins/emitters/assets.ts, cli/handlers.js
-plugins/eldoria-footer/     свой плагин-футер: index.ts, components/ → dist/ и tgz (`npm run rebuild` внутри папки)
-eldoria-ashes-theme-1.7.21.tgz   тема, ставится как пакет; исходников в репо нет
+plugins/aurelia-footer/     свой плагин-футер: index.ts, components/ → dist/ и tgz (`npm run rebuild` внутри папки)
+aurelia-wiki-theme-1.7.21.tgz тема, ставится как пакет; исходников в репо нет
 scripts/                    apply-perf-patches.mjs, optimize-images.mjs, serve-public.mjs
 .perf-originals/, .perf-images.json   оригиналы картинок и хэши для perf:images
 docs/                       документация Quartz (upstream) + наши progress.md, decisions.md, known-issues.md

@@ -261,7 +261,7 @@ var Footer = (opts) => {
     const line = FOOTER_TEXT + " \xA9 " + year;
     return k("footer", {}, [
       k("p", {}, line),
-      FOOTER_SUBTEXT ? k("p", { class: "eldoria-footer-sub" }, FOOTER_SUBTEXT) : null,
+      FOOTER_SUBTEXT ? k("p", { class: "aurelia-footer-sub" }, FOOTER_SUBTEXT) : null,
       k(
         "ul",
         {},
@@ -274,6 +274,9 @@ var Footer = (opts) => {
   Footer2.displayName = "Footer";
   return Footer2;
 };
+
+// index.ts
+var index_default = (() => ({ Footer }));
 export {
-  Footer
+  index_default as default
 };

@@ -34,4 +34,4 @@ hero-title: true
 - [[Реликвия Драконьего Пепла|Реликвия Драконьего Пепла]] — главная цепь
 - [[Правила дома|Домашние правила]] — короткий свод за столом
 
-<div id="ash-timeline" class="ash-timeline"></div>
+<div id="aurelia-timeline" class="aurelia-timeline"></div>
