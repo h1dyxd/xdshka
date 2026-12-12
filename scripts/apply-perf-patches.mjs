@@ -297,6 +297,109 @@ try {
     from: '  return base + "../".repeat(Math.max(0, slug.split("/").length - 1))',
     to: '  /*aurelia-base-root*/ if (base) return base.endsWith("/") ? base : base + "/"\n  return "../".repeat(Math.max(0, slug.split("/").length - 1))',
   },
+  {
+    // Скрытый блок обратных ссылок имеет bottom = 0, и проводник обрезался до 200px.
+    name: "explorer: hidden backlinks are not a height anchor",
+    marker: "/*aurelia-bl-visible*/",
+    from: "        if (blRef) targetBottom = blRef.getBoundingClientRect().bottom",
+    to: "        if (blRef && blRef.offsetHeight) /*aurelia-bl-visible*/ targetBottom = blRef.getBoundingClientRect().bottom",
+  },
+  {
+    // На мобиле аккордеон не должен ставить инлайн max-height/flex, иначе ломает мобильную панель.
+    name: "explorer accordion: no fit on mobile",
+    marker: "/*aurelia-fit-desktop*/",
+    from: "    if (!freeFlow || isCollapsed()) return",
+    to: "    if (!freeFlow || isCollapsed() || window.innerWidth <= 800) /*aurelia-fit-desktop*/ return",
+  },
+  {
+    // Смена класса на мобиле не должна запускать десктопный аккордеон.
+    name: "explorer accordion: ignore class changes on mobile",
+    marker: "/*aurelia-acc-mobile*/",
+    from: "    if (collapsed === lastState) return",
+    to: "    if (freeFlow && window.innerWidth <= 800) /*aurelia-acc-mobile*/ return\n    if (collapsed === lastState) return",
+  },
+  {
+    // Переход через 800px без перезагрузки: приводим проводник к режиму текущей ширины.
+    name: "explorer: sync state when crossing 800px",
+    marker: "/*aurelia-bp-sync*/",
+    from: "  if (window.innerWidth > 800) aureliaUnlockExplorer()\n  try { aureliaExplorerEnforce() } catch (e) {}\n}, { passive: true })",
+    to: `  if (window.innerWidth > 800) aureliaUnlockExplorer()
+  try { aureliaExplorerEnforce() } catch (e) {}
+}, { passive: true })
+/*aurelia-bp-sync*/ ;(function () {
+  /* Переход через 800px без перезагрузки: приводим проводник к режиму */
+  if (!window.matchMedia) return
+  var mq = window.matchMedia("(max-width: 800px)")
+  var sync = function () {
+    var ex = document.querySelector(".explorer")
+    var c = ex && ex.querySelector(".explorer-content")
+    if (!ex || !c) return
+    AURELIA_EXPLORER_DONE = true
+    ex.classList.remove("aurelia-tree-initial")
+    aureliaUnlockExplorer()
+    window.__aureliaExpUser = false
+    document.documentElement.classList.remove("mobile-no-scroll")
+    ex.style.removeProperty("max-height")
+    ex.style.removeProperty("flex")
+    c.style.removeProperty("max-height")
+    c.style.removeProperty("overflow")
+    c.style.removeProperty("opacity")
+    ex.classList.toggle("collapsed", mq.matches)
+    ex.setAttribute("aria-expanded", mq.matches ? "false" : "true")
+    try { aureliaExplorerEnforce() } catch (e) {}
+    if (!mq.matches) {
+      try { aureliaInitExplorerAccordion() } catch (e) {}
+      if (ex.__aureliaRefit) ex.__aureliaRefit()
+    }
+  }
+  if (mq.addEventListener) mq.addEventListener("change", sync)
+  else if (mq.addListener) mq.addListener(sync)
+})()`,
+  },
+  {
+    // Ворота: загрузка после 30+ минут без действий на сайте — новый заход (раньше ворота были только в новой вкладке).
+    // Активность — клики, клавиши, колёсико; уход со страницы не считается, иначе F5 после перерыва ворота не покажет.
+    name: "gate: new visit after 30 min away",
+    marker: "/*aurelia-gate-idle*/",
+    from: '  try { sessionSeen = sessionStorage.getItem("aurelia-gate-session") === "1" } catch (e) {}',
+    to: `  try { sessionSeen = sessionStorage.getItem("aurelia-gate-session") === "1" } catch (e) {}
+  /*aurelia-gate-idle*/ try {
+    var lastActive = Number(localStorage.getItem("aurelia-last-active")) || 0
+    if (sessionSeen && Date.now() - lastActive > 30 * 60 * 1000) sessionSeen = false
+    var lastMark = 0, markActive = function () { var n = Date.now(); if (n - lastMark < 5000) return; lastMark = n; try { localStorage.setItem("aurelia-last-active", String(n)) } catch (e) {} }
+    markActive()
+    ;["pointerdown", "keydown", "wheel"].forEach(function (t) { document.addEventListener(t, markActive, { passive: true }) })
+  } catch (e) {}`,
+  },
+  {
+    // Кнопка входа — жест пользователя: музыка стартует и на телефоне (экономный режим здесь не нужен).
+    name: "music: gate button starts music on phones",
+    marker: "/*aurelia-gate-music-mobile*/",
+    from: "  if (aureliaMusicEconomy()) { aureliaMusicLog(",
+    to: "  if (false /*aurelia-gate-music-mobile*/) { aureliaMusicLog(",
+  },
+  {
+    // Прокрутка, начатая пальцем на кнопке плей (pointercancel), не должна включать беззвучный режим.
+    name: "music: scroll from play button does not mute",
+    marker: "/*aurelia-press-cancel*/",
+    from: '  btnPlay.addEventListener("pointerup", function () {\n    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null }\n  })',
+    to: '  btnPlay.addEventListener("pointerup", function () {\n    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null }\n  })\n  /*aurelia-press-cancel*/ btnPlay.addEventListener("pointercancel", function () {\n    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null }\n  })',
+  },
+  {
+    // Флаг долгого нажатия, после которого браузер не прислал click, не должен съедать следующий тап.
+    name: "music: stale long-press flag cleared on next press",
+    marker: "/*aurelia-press-stale*/",
+    from: '  btnPlay.addEventListener("pointerdown", function () {\n    if (window.innerWidth > 800) return',
+    to: '  btnPlay.addEventListener("pointerdown", function () {\n    el.removeAttribute("data-longpress") /*aurelia-press-stale*/\n    if (window.innerWidth > 800) return',
+  },
+  {
+    // Тап «плей» на телефоне всегда со звуком: снимает сохранённый беззвучный режим.
+    // Только в ветке запуска — пауза и двойной тап («следующий») мьют не трогают.
+    name: "music: phone play tap unmutes",
+    marker: "/*aurelia-tap-unmute*/",
+    from: "        aureliaMusicLoad(m.cur)\n      }\n      var p = m.audio.play()\n      m.playing = true",
+    to: '        aureliaMusicLoad(m.cur)\n      }\n      /*aurelia-tap-unmute*/ if (window.innerWidth <= 800 && m.audio.muted) {\n        m.audio.muted = false\n        el.classList.remove("muted")\n        try { localStorage.setItem("aurelia-music-muted", "0") } catch (e2) {}\n      }\n      var p = m.audio.play()\n      m.playing = true',
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
