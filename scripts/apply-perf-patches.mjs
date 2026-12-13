@@ -453,6 +453,16 @@ try {
   }
 } catch (e) {}`,
   },
+  {
+    // Перерисовка по событию (колесо, тема, ресайз) раньше ставила только флаг, который первый же
+    // канвас сбрасывал: второй граф (полный) не перерисовывался, пока не сдвинешь мышь
+    name: "graph tick: mark dirty window, not one-shot flag",
+    marker: "/*aurelia-graph-tick-dirty*/",
+    from: `            AURELIA_GRAPH_NEEDS_RENDER = true
+            var lists = window.__aureliaGraphApps || []`,
+    to: `            aureliaGraphMarkDirty() /*aurelia-graph-tick-dirty*/
+            var lists = window.__aureliaGraphApps || []`,
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
@@ -488,6 +498,68 @@ const graphPatches = [
     marker: "__aureliaGraphRetry",
     from: 'document.addEventListener("nav",__aureliaGraphMaybe);document.addEventListener("click",__aureliaGraphIconClick,true);',
     to: 'document.addEventListener("nav",__aureliaGraphMaybe);document.addEventListener("click",__aureliaGraphIconClick,true);window.addEventListener("load",__aureliaGraphMaybe);setTimeout(__aureliaGraphMaybe,1200);setTimeout(__aureliaGraphMaybe,3000);var __aureliaGraphRetry=true;',
+  },
+  // Скрипт графа лежит в template literal: во вставках нельзя обратный слеш, обратная кавычка и "${".
+  {
+    name: "graph: hide service pages (tag pages, empty folder pages)",
+    marker: "/*aurelia-graph-filter*/",
+    from: "Xu=new Set(eu.keys());",
+    to: 'Xu=new Set(eu.keys());/*aurelia-graph-filter*/Xu.forEach(function(k){(k.indexOf("tags/")===0||k.slice(-1)==="/"&&!(eu.get(k).content||"").trim())&&Xu.delete(k)});',
+  },
+  {
+    name: "graph: soft pull to center instead of radial ring",
+    marker: "/*aurelia-graph-xy*/",
+    from: 'if(Ge){var Tu=Math.min(R,O)/2*.8;au.force("radial",a.forceRadial(Tu).strength(.2))}',
+    to: 'if(Ge){/*aurelia-graph-xy*/au.force("x",a.forceX().strength(.05)).force("y",a.forceY().strength(.05))}',
+  },
+  {
+    name: "graph: canvas height = card height",
+    marker: "/*aurelia-graph-height*/",
+    from: "O=Math.max(d.offsetHeight,250)",
+    to: "O=d.offsetHeight||250/*aurelia-graph-height*/",
+  },
+  {
+    name: "graph: label outline",
+    marker: 'stroke:{color:He,width:3,join:"round"}',
+    from: "style:{fontSize:We*15,fill:ze,fontFamily:Ne}",
+    to: 'style:{fontSize:We*15,fill:ze,fontFamily:Ne,stroke:{color:He,width:3,join:"round"}}',
+  },
+  {
+    name: "graph: label under the node, remember radius",
+    marker: "lu.__r=Tu",
+    from: "lu.anchor.set(.5,1.2),lu.alpha=0,",
+    to: "lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=0,",
+  },
+  {
+    name: "graph: label y offset by node radius",
+    marker: "(l.label.__r||0)+2",
+    from: "l.label&&l.label.position.set(F+R/2,A+O/2)",
+    to: "l.label&&l.label.position.set(F+R/2,A+O/2+(l.label.__r||0)+2)",
+  },
+  {
+    name: "graph: label scale grows slower than zoom",
+    marker: "/*aurelia-graph-labelscale*/",
+    from: "function qe(){for(var i=1/qu,l=i*1.1,F=0;",
+    to: "function qe(){for(var i=1/qu*Math.pow(P.k,-.65)/*aurelia-graph-labelscale*/,l=i*1.15,F=0;",
+  },
+  {
+    name: "graph: label opacity on zoom",
+    marker: "Math.min(1,Math.max((l-1)/1.2,0))",
+    from: "F=Math.max((l-1)/3.75,0)",
+    to: "F=Math.min(1,Math.max((l-1)/1.2,0))",
+  },
+  {
+    name: "graph: rescale labels on zoom",
+    marker: "/*aurelia-graph-zoomlabels*/",
+    from: "A.indexOf(j)===-1&&(j.alpha=F)}}",
+    to: "A.indexOf(j)===-1&&(j.alpha=F)}qe()/*aurelia-graph-zoomlabels*/}",
+  },
+  // Полный граф при открытии подгоняется по размеру окна (зум 1–2.5)
+  {
+    name: "graph: redraw settled layout, fit global graph to view",
+    marker: "/*aurelia-graph-redraw*/",
+    from: 'return au.on("tick",function(){}),au.restart(),Au(),ce(),',
+    to: 'return au.on("tick",function(){}),au.restart(),Au(),ce(),/*aurelia-graph-redraw*/Vu<0&&Le&&setTimeout(function(){if(se)return;for(var x0=1/0,y0=1/0,x1=-1/0,y1=-1/0,i=0;i<nu.length;i++){var n=nu[i];n.x<x0&&(x0=n.x),n.x>x1&&(x1=n.x),n.y<y0&&(y0=n.y),n.y>y1&&(y1=n.y)}if(x1>=x0){var k=Math.max(1,Math.min(2.5,R/(x1-x0+160),O/(y1-y0+160)));a.select(Z.canvas).call(et.transform,a.zoomIdentity.translate(R/2-k*((x0+x1)/2+R/2),O/2-k*((y0+y1)/2+O/2)).scale(k))}},60),setTimeout(function(){window.__aureliaGraphTick&&window.__aureliaGraphTick()},300),setTimeout(function(){window.__aureliaGraphTick&&window.__aureliaGraphTick()},800),',
   },
 ]
 

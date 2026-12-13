@@ -911,6 +911,16 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--au
     }
   }
   & .global-graph-icon, & .graph-icon { color: var(--aurelia-gold); }
+  /* Safari не всегда режет композитный canvas по overflow:hidden + border-radius
+     карточки; clip-path страхует (15px = 16px карточки минус 1px рамки) */
+  & .graph-container { clip-path: inset(0 round 15px); }
+}
+
+/* Полный граф открыт: правая колонка (в ней оверлей графа) поднимается выше левой
+   (у той z-index: 10), иначе проводник рисуется поверх графа. Плагин ставит колонке
+   инлайн z-index: 1, поэтому !important. */
+#quartz-body > .sidebar.right:has(.global-graph-outer.active) {
+  z-index: 20 !important;
 }
 
 /* ── Граф: фон карточки рендерится сразу, узлы — через 0.3с ────────────

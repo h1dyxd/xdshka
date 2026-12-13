@@ -154,6 +154,13 @@ plugins:
       priority: 50
   - source: "@quartz-community/graph"
     enabled: true
+    options:
+      globalGraph:
+        # Теги в полном графе — лишние точки с подписью «#»; в обычном графе остаются
+        showTags: false
+        # Полный граф просторнее, чтобы подписи не слипались
+        repelForce: 1
+        linkDistance: 45
     layout:
       position: right
       priority: 10
