@@ -96,15 +96,17 @@ function aureliaMusicAutoStart() {
   if (aureliaMusicEconomy()) { aureliaMusicLog("вход: музыка по кнопке (экономный режим)"); return }`,
   },
   {
-    name: "gesture: no global autoplay on phones",
-    marker: "function aureliaMusicGestureStart(e) {\n  var m = AURELIA_MUSIC\n  if (!m || !m.audio || m.__userTouched) return\n  if (aureliaMusicEconomy()) return",
+    // На телефоне первое касание в любом месте страницы запускает музыку со звуком.
+    // pointerdown от пальца и касание-прокрутка — не жест (звук запрещён, попытка сгорела бы): ждём touchend/click с userActivation.
+    name: "gesture: phone touch waits for click",
+    marker: "/*aurelia-gesture-touch*/",
     from: `function aureliaMusicGestureStart(e) {
   var m = AURELIA_MUSIC
   if (!m || !m.audio || m.__userTouched) return`,
     to: `function aureliaMusicGestureStart(e) {
   var m = AURELIA_MUSIC
   if (!m || !m.audio || m.__userTouched) return
-  if (aureliaMusicEconomy()) return`,
+  /*aurelia-gesture-touch*/ if (navigator.userActivation ? !navigator.userActivation.isActive : (e.type === "pointerdown" && e.pointerType && e.pointerType !== "mouse")) return`,
   },
   {
     name: "aurelia-soft class on software WebGL (?soft=1/0 overrides)",
@@ -399,6 +401,57 @@ try {
     marker: "/*aurelia-tap-unmute*/",
     from: "        aureliaMusicLoad(m.cur)\n      }\n      var p = m.audio.play()\n      m.playing = true",
     to: '        aureliaMusicLoad(m.cur)\n      }\n      /*aurelia-tap-unmute*/ if (window.innerWidth <= 800 && m.audio.muted) {\n        m.audio.muted = false\n        el.classList.remove("muted")\n        try { localStorage.setItem("aurelia-music-muted", "0") } catch (e2) {}\n      }\n      var p = m.audio.play()\n      m.playing = true',
+  },
+  {
+    name: "music: gesture start also on click",
+    marker: "/*aurelia-gesture-click*/",
+    from: 'document.addEventListener("pointerdown", aureliaMusicGestureStart, { capture: true, passive: true })',
+    to: 'document.addEventListener("pointerdown", aureliaMusicGestureStart, { capture: true, passive: true })\n/*aurelia-gesture-click*/ document.addEventListener("click", aureliaMusicGestureStart, { capture: true, passive: true })\ndocument.addEventListener("touchend", aureliaMusicGestureStart, { capture: true, passive: true })',
+  },
+  {
+    // Ползунка громкости на телефоне нет (custom.scss прячет его до 800px): громкость задаёт сам телефон.
+    name: "music: full volume on phones",
+    marker: "/*aurelia-phone-volume*/",
+    from: "    } catch (e) { m.audio.volume = 0.3; m.audio.muted = false }\n",
+    to: '    } catch (e) { m.audio.volume = 0.3; m.audio.muted = false }\n    /*aurelia-phone-volume*/ try { if (matchMedia("(max-width: 800px) and (hover: none)").matches) m.audio.volume = 1 } catch (e) {}\n',
+  },
+  {
+    // Диагностика музыки на настоящем телефоне: ссылка с ?musiclog показывает внизу экрана
+    // состояние плеера и журнал. Без параметра ничего не делает.
+    // В вставляемом коде нет обратных слешей: код темы лежит внутри шаблонной строки.
+    name: "music: ?musiclog diagnostics overlay",
+    marker: "/*aurelia-music-diag*/",
+    from: 'document.addEventListener("pointerdown", aureliaMusicGestureStart, { capture: true, passive: true })',
+    to: `document.addEventListener("pointerdown", aureliaMusicGestureStart, { capture: true, passive: true })
+/*aurelia-music-diag*/ try {
+  if (/[?&]musiclog/.test(location.search)) {
+    var aureliaDiagPlay = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      var self = this
+      var pr = aureliaDiagPlay.apply(this, arguments)
+      aureliaMusicLog("play(): muted=" + self.muted + " vol=" + self.volume + " rs=" + self.readyState)
+      if (pr && pr.then) pr.then(function () { aureliaMusicLog("play() ок") }, function (er) { aureliaMusicLog("play() отклонён: " + (er && er.name) + " " + (er && er.message)) })
+      return pr
+    }
+    setInterval(function () {
+      try {
+        if (!document.body) return
+        var box = document.getElementById("aurelia-music-diag")
+        if (!box) {
+          box = document.createElement("pre")
+          box.id = "aurelia-music-diag"
+          box.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:45vh;overflow:hidden;margin:0;padding:6px;font:11px/1.3 monospace;background:rgba(0,0,0,.88);color:#9f9;z-index:2147483647;white-space:pre-wrap;pointer-events:none"
+          document.body.appendChild(box)
+        }
+        var m = AURELIA_MUSIC, a = m.audio, nl = String.fromCharCode(10), st = "аудио нет"
+        if (a) st = "paused=" + a.paused + " muted=" + a.muted + " vol=" + a.volume + " t=" + a.currentTime.toFixed(1) + " rs=" + a.readyState + " ns=" + a.networkState + " err=" + (a.error ? a.error.code : "-") + " src=" + decodeURIComponent((a.currentSrc || a.src || "").split("/").pop())
+        var sm = "?"
+        try { sm = localStorage.getItem("aurelia-music-muted") } catch (e2) {}
+        box.textContent = navigator.userAgent + nl + "w=" + window.innerWidth + " economy=" + aureliaMusicEconomy() + " playing=" + m.playing + " touched=" + !!m.__userTouched + " storedMute=" + sm + nl + st + nl + AURELIA_MUSIC_LOG.slice(-14).join(nl)
+      } catch (e3) {}
+    }, 500)
+  }
+} catch (e) {}`,
   },
 ]
 
