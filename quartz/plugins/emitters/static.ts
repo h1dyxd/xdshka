@@ -17,6 +17,12 @@ export const Static: QuartzEmitterPlugin = () => ({
       await fs.promises.mkdir(dirname(dest), { recursive: true })
       await fs.promises.copyFile(src, dest)
       yield dest
+      // Service worker должен лежать в корне сайта, иначе его scope не покроет страницы
+      if (fp === "sw.js") {
+        const root = joinSegments(argv.output, "sw.js") as FilePath
+        await fs.promises.copyFile(src, root)
+        yield root
+      }
     }
   },
   async *partialEmit() {},

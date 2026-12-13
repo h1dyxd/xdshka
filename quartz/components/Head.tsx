@@ -5,6 +5,16 @@ import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { unescapeHTML } from "../util/escape"
 
+// Шрифты первого экрана: без предзагрузки на медленном хостинге видна подмена системным шрифтом.
+// Держать список таким же, как PRECACHE в quartz/static/sw.js.
+const preloadFonts = [
+  "literata-400-cyrillic.woff2",
+  "literata-400-latin.woff2",
+  "ruslan-400-cyrillic.woff2",
+  "cormorant-600-cyrillic.woff2",
+  "cormorant-700-cyrillic.woff2",
+]
+
 export default (() => {
   const Head: QuartzComponent = ({
     cfg,
@@ -58,6 +68,21 @@ export default (() => {
           </>
         )}
         <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossOrigin="anonymous" />
+        {preloadFonts.map((f) => (
+          <link
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+            href={joinSegments(baseDir, `static/fonts/${f}`)}
+          />
+        ))}
+        <script
+          dangerouslySetInnerHTML={{
+            // флаг: при SPA-переходе head подставляется заново, а URL ещё старый — путь был бы неверным
+            __html: `if("serviceWorker" in navigator&&!window.__aureliaSW){window.__aureliaSW=1;navigator.serviceWorker.register(${JSON.stringify(joinSegments(baseDir, "sw.js"))}).catch(function(){})}`,
+          }}
+        />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <meta name="og:site_name" content={cfg.pageTitle}></meta>
