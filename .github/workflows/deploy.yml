@@ -1,11 +1,11 @@
-# Сборка сайта и публикация на GitHub Pages при каждом push в v5
+# Сборка сайта и публикация на GitHub Pages при каждом push в aurelia
 # (в том числе из Obsidian через плагин Git). Образец — docs/hosting.md.
 name: Сайт на GitHub Pages
 
 on:
   push:
     branches:
-      - v5
+      - aurelia
   workflow_dispatch:
 
 permissions:

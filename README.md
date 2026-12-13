@@ -1,17 +1,19 @@
-# Quartz v5
+# Аурелия
 
-> “[One] who works with the door open gets all kinds of interruptions, but [they] also occasionally gets clues as to what the world is and what might be important.” — Richard Hamming
+Вики авторского фэнтези-мира «Аурелия» для D&D-кампании.
 
-Quartz is a set of tools that helps you publish your [digital garden](https://jzhao.xyz/posts/networked-thought) and notes as a website for free.
+**Сайт:** https://h1dyxd.github.io/xdshka/
 
-🔗 Read the documentation and get started: https://quartz.jzhao.xyz/
+Заметки пишутся в Obsidian (папка `content/`). При каждом push в ветку `aurelia` сайт собирается и публикуется на GitHub Pages.
 
-[Join the Discord Community](https://discord.gg/cRFFHYye7t)
+## Основа
 
-## Sponsors
+Сделано на [Quartz v5](https://github.com/jackyzha0/quartz) — генераторе сайтов из заметок Obsidian (автор — Jacky Zhao, лицензия MIT, см. `LICENSE.txt`). Оформление — собственная тема «Аурелия».
 
-<p align="center">
-  <a href="https://github.com/sponsors/jackyzha0">
-    <img src="https://cdn.jsdelivr.net/gh/jackyzha0/jackyzha0/sponsorkit/sponsors.svg" />
-  </a>
-</p>
+## Запустить локально
+
+```bash
+npm ci
+npm run install-plugins
+npx quartz build --serve
+```
