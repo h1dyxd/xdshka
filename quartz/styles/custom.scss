@@ -927,14 +927,13 @@ li:has(> .folder-outer.open) > .folder-container .folder-title { color: var(--au
   z-index: 20 !important;
 }
 
-/* ── Граф: фон карточки рендерится сразу, узлы — через 0.3с ────────────
-   Канвас Pixi появляется в DOM мгновенно, но первые кадры d3-симуляция
-   ещё укладывает узлы — визуально граф «дёргается». Прячем канвас на
-   0.3с (к этому моменту позиции уже финальны) и плавно проявляем фейдом:
-   карточка видна сразу, граф «дорисовывается» без рывков. */
+/* ── Граф: фон карточки рендерится сразу, узлы — через 0.15с ───────────
+   Первый кадр холста — ещё не уложенная раскладка; уложенный рисуется
+   через 0.15с (патч графа). До него холст скрыт, потом короткий фейд.
+   Те же сроки — в страховочном CSS темы (патч в apply-perf-patches). */
 .sidebar.right .graph .graph-container canvas {
   opacity: 0;
-  animation: aurelia-graph-canvas-late 0.8s var(--aurelia-ease) 0.3s forwards;
+  animation: aurelia-graph-canvas-late 0.35s var(--aurelia-ease) 0.15s forwards;
 }
 @keyframes aurelia-graph-canvas-late {
   from { opacity: 0; }

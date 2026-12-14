@@ -471,6 +471,13 @@ try {
     from: `if (st.indexOf("postscript.js") === -1) return origRAF(cb)`,
     to: `if (st.indexOf("postscript.js") === -1 && st.indexOf("/static/scripts/script-") === -1 /*aurelia-raf-prod*/) return origRAF(cb)`,
   },
+  {
+    // Страховочная копия CSS проявления холста графа — те же сроки, что в custom.scss
+    name: "graph canvas fade: shorter delay (guard CSS)",
+    marker: "aurelia-graph-canvas-late .35s",
+    from: "aurelia-graph-canvas-late .8s var(--aurelia-ease,cubic-bezier(.4,0,.2,1)) .3s forwards",
+    to: "aurelia-graph-canvas-late .35s var(--aurelia-ease,cubic-bezier(.4,0,.2,1)) .15s forwards",
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
@@ -484,7 +491,7 @@ const graphLazy = {
   name: "defer d3/PIXI until graph is visible",
   marker: "__aureliaGraphStarted",
   from: 'Promise.all([e("https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"),e("https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js")]).then(function(){t()}).catch(function(a){console.error("[Graph] Failed to load libraries:",a);for(var o=document.querySelectorAll(".graph-container"),n=0;n<o.length;n++)o[n].textContent="Graph could not load. Check your network connection.",o[n].style.display="flex",o[n].style.alignItems="center",o[n].style.justifyContent="center",o[n].style.color="var(--gray)",o[n].style.fontSize="0.9rem"});',
-  to: 'var __aureliaGraphStarted=false,__aureliaGraphPendingOpen=false,__aureliaGraphScheduled=false,__aureliaGraphIO=null;function __aureliaGraphLoad(){if(__aureliaGraphStarted)return;__aureliaGraphStarted=true;Promise.all([e("https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"),e("https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js")]).then(function(){t();if(__aureliaGraphPendingOpen){__aureliaGraphPendingOpen=false;var a=document.querySelector(".global-graph-icon");if(a)a.click()}}).catch(function(a){console.error("[Graph] Failed to load libraries:",a);for(var o=document.querySelectorAll(".graph-container"),n=0;n<o.length;n++)o[n].textContent="Graph could not load. Check your network connection.",o[n].style.display="flex",o[n].style.alignItems="center",o[n].style.justifyContent="center",o[n].style.color="var(--gray)",o[n].style.fontSize="0.9rem"})}function __aureliaGraphVisible(){for(var a=document.querySelectorAll(".graph-container"),o=0;o<a.length;o++){if(a[o].getClientRects().length)return a[o]}return null}function __aureliaGraphMaybe(){if(__aureliaGraphStarted)return;var a=__aureliaGraphVisible();if(!a)return;if(matchMedia("(min-width:1200px)").matches){if(__aureliaGraphScheduled)return;__aureliaGraphScheduled=true;var o=function(){__aureliaGraphScheduled=false;__aureliaGraphLoad()};if("requestIdleCallback"in window)requestIdleCallback(o,{timeout:2500});else setTimeout(o,1200);return}if(!("IntersectionObserver"in window)){__aureliaGraphLoad();return}if(__aureliaGraphIO)__aureliaGraphIO.disconnect();__aureliaGraphIO=new IntersectionObserver(function(n){for(var s=0;s<n.length;s++){if(n[s].isIntersecting){__aureliaGraphIO.disconnect();__aureliaGraphIO=null;__aureliaGraphLoad();return}}},{rootMargin:"300px 0px"});__aureliaGraphIO.observe(a)}function __aureliaGraphIconClick(a){if(__aureliaGraphStarted)return;var o=a.target&&a.target.closest?a.target.closest(".global-graph-icon"):null;if(!o)return;__aureliaGraphPendingOpen=true;__aureliaGraphLoad()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",__aureliaGraphMaybe);else __aureliaGraphMaybe();document.addEventListener("nav",__aureliaGraphMaybe);document.addEventListener("click",__aureliaGraphIconClick,true);',
+  to: 'var __aureliaGraphStarted=false,__aureliaGraphPendingOpen=false,__aureliaGraphScheduled=false,__aureliaGraphIO=null;function __aureliaGraphLoad(){if(__aureliaGraphStarted)return;__aureliaGraphStarted=true;Promise.all([e("https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"),e("https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js")]).then(function(){t();if(__aureliaGraphPendingOpen){__aureliaGraphPendingOpen=false;var a=document.querySelector(".global-graph-icon");if(a)a.click()}}).catch(function(a){console.error("[Graph] Failed to load libraries:",a);for(var o=document.querySelectorAll(".graph-container"),n=0;n<o.length;n++)o[n].textContent="Graph could not load. Check your network connection.",o[n].style.display="flex",o[n].style.alignItems="center",o[n].style.justifyContent="center",o[n].style.color="var(--gray)",o[n].style.fontSize="0.9rem"})}function __aureliaGraphVisible(){for(var a=document.querySelectorAll(".graph-container"),o=0;o<a.length;o++){if(a[o].getClientRects().length)return a[o]}return null}function __aureliaGraphMaybe(){if(__aureliaGraphStarted)return;var a=__aureliaGraphVisible();if(!a)return;if(matchMedia("(min-width:1200px)").matches){if(__aureliaGraphScheduled)return;__aureliaGraphScheduled=true;var o=function(){__aureliaGraphScheduled=false;__aureliaGraphLoad()};if("requestIdleCallback"in window)requestIdleCallback(o,{timeout:700});else setTimeout(o,300);return}if(!("IntersectionObserver"in window)){__aureliaGraphLoad();return}if(__aureliaGraphIO)__aureliaGraphIO.disconnect();__aureliaGraphIO=new IntersectionObserver(function(n){for(var s=0;s<n.length;s++){if(n[s].isIntersecting){__aureliaGraphIO.disconnect();__aureliaGraphIO=null;__aureliaGraphLoad();return}}},{rootMargin:"300px 0px"});__aureliaGraphIO.observe(a)}function __aureliaGraphIconClick(a){if(__aureliaGraphStarted)return;var o=a.target&&a.target.closest?a.target.closest(".global-graph-icon"):null;if(!o)return;__aureliaGraphPendingOpen=true;__aureliaGraphLoad()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",__aureliaGraphMaybe);else __aureliaGraphMaybe();document.addEventListener("nav",__aureliaGraphMaybe);document.addEventListener("click",__aureliaGraphIconClick,true);',
 }
 
 const graphPatches = [
@@ -536,7 +543,7 @@ const graphPatches = [
     name: "graph: label under the node, remember radius",
     marker: "lu.__r=Tu",
     from: "lu.anchor.set(.5,1.2),lu.alpha=0,",
-    to: "lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=0,",
+    to: "lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=1,",
   },
   {
     name: "graph: label y offset by node radius",
@@ -548,13 +555,22 @@ const graphPatches = [
     name: "graph: label scale grows slower than zoom",
     marker: "/*aurelia-graph-labelscale*/",
     from: "function qe(){for(var i=1/qu,l=i*1.1,F=0;",
-    to: "function qe(){for(var i=1/qu*Math.pow(P.k,-.65)/*aurelia-graph-labelscale*/,l=i*1.15,F=0;",
+    to: "function qe(){for(var i=1.28/qu*Math.pow(P.k,-.78)/*aurelia-graph-labelscale*/,l=i*1.15,F=0;",
   },
   {
-    name: "graph: label opacity on zoom",
-    marker: "Math.min(1,Math.max((l-1)/1.2,0))",
+    // Подписи видны при любом зуме (раньше проявлялись только к зуму ~2)
+    name: "graph: labels always visible",
+    marker: "/*aurelia-graph-labels-always*/",
     from: "F=Math.max((l-1)/3.75,0)",
-    to: "F=Math.min(1,Math.max((l-1)/1.2,0))",
+    to: "F=1/*aurelia-graph-labels-always*/",
+  },
+  {
+    // Подпись, перекрывающая более важную, прячется: важнее наведённый узел, текущая страница,
+    // потом узлы с большим радиусом (больше связей). Перекрытие считаем в координатах сцены.
+    name: "graph: hide labels that overlap more important ones",
+    marker: "/*aurelia-graph-cull*/",
+    from: "A.label.scale.set(i)}}function Ke(){",
+    to: "A.label.scale.set(i)}for(var Q=function(x){var s=x.simulationData.id;return(s===_u?4e9:0)+(s===m?2e9:0)+(x.label.__r||0)},B=L.slice().sort(function(x,y){return Q(y)-Q(x)}),G=[],pd=2/P.k,F=0;F<B.length;F++){var X=B[F].label,w=X.width/2+pd,h=X.height+pd,x0=X.position.x-w,x1=X.position.x+w,y0=X.position.y-pd,y1=X.position.y+h,ok=!0;for(var g=0;g<G.length;g++){var b=G[g];if(x0<b[1]&&x1>b[0]&&y0<b[3]&&y1>b[2]){ok=!1;break}}X.alpha=ok?1:0;ok&&G.push([x0,x1,y0,y1])}/*aurelia-graph-cull*/}function Ke(){",
   },
   {
     name: "graph: rescale labels on zoom",
@@ -562,12 +578,12 @@ const graphPatches = [
     from: "A.indexOf(j)===-1&&(j.alpha=F)}}",
     to: "A.indexOf(j)===-1&&(j.alpha=F)}qe()/*aurelia-graph-zoomlabels*/}",
   },
-  // Полный граф при открытии подгоняется по размеру окна (зум 1–2.5)
+  // Полный граф при открытии подгоняется по размеру окна (зум 0.5–2.5); подписи пересчитываются после укладки
   {
     name: "graph: redraw settled layout, fit global graph to view",
     marker: "/*aurelia-graph-redraw*/",
     from: 'return au.on("tick",function(){}),au.restart(),Au(),ce(),',
-    to: 'return au.on("tick",function(){}),au.restart(),Au(),ce(),/*aurelia-graph-redraw*/Vu<0&&Le&&setTimeout(function(){if(se)return;for(var x0=1/0,y0=1/0,x1=-1/0,y1=-1/0,i=0;i<nu.length;i++){var n=nu[i];n.x<x0&&(x0=n.x),n.x>x1&&(x1=n.x),n.y<y0&&(y0=n.y),n.y>y1&&(y1=n.y)}if(x1>=x0){var k=Math.max(1,Math.min(2.5,R/(x1-x0+160),O/(y1-y0+160)));a.select(Z.canvas).call(et.transform,a.zoomIdentity.translate(R/2-k*((x0+x1)/2+R/2),O/2-k*((y0+y1)/2+O/2)).scale(k))}},60),setTimeout(function(){window.__aureliaGraphTick&&window.__aureliaGraphTick()},300),setTimeout(function(){window.__aureliaGraphTick&&window.__aureliaGraphTick()},800),',
+    to: 'return au.on("tick",function(){}),au.restart(),Au(),ce(),/*aurelia-graph-redraw*/Vu<0&&Le&&setTimeout(function(){if(se)return;for(var x0=1/0,y0=1/0,x1=-1/0,y1=-1/0,i=0;i<nu.length;i++){var n=nu[i];n.x<x0&&(x0=n.x),n.x>x1&&(x1=n.x),n.y<y0&&(y0=n.y),n.y>y1&&(y1=n.y)}if(x1>=x0){var k=Math.max(.5,Math.min(2.5,R/(x1-x0+160),O/(y1-y0+160)));a.select(Z.canvas).call(et.transform,a.zoomIdentity.translate(R/2-k*((x0+x1)/2+R/2),O/2-k*((y0+y1)/2+O/2)).scale(k))}},60),setTimeout(function(){if(se)return;qe();window.__aureliaGraphTick&&window.__aureliaGraphTick()},150),setTimeout(function(){if(se)return;qe();window.__aureliaGraphTick&&window.__aureliaGraphTick()},300),setTimeout(function(){if(se)return;qe();window.__aureliaGraphTick&&window.__aureliaGraphTick()},800),',
   },
 ]
 
