@@ -1950,8 +1950,15 @@ html.aurelia-map-lock {
 .leaflet-popup-content {
   margin: 12px 16px !important;
   line-height: 1.5 !important;
+  /* узкий телефон: всплывашка + отступ под кнопки зума (56px) помещаются в рамку */
+  max-width: calc(100vw - 150px);
 }
 .aurelia-map-popup {
+  /* Leaflet меряет ширину с white-space: nowrap у контейнера; text-wrap: pretty/balance
+     у p и h3 снова включали перенос — замер давал самое длинное слово (~70px) */
+  & :is(h3, p) {
+    text-wrap: inherit;
+  }
   & h3 {
     font-family: var(--headerFont);
     font-size: 1.05rem;
@@ -1962,7 +1969,8 @@ html.aurelia-map-lock {
   & p {
     margin: 0 0 0.55rem;
     font-size: 0.85rem;
-    color: var(--gray);
+    /* --gray на тёмном фоне не читается, как и у .aurelia-map-hint */
+    color: var(--darkgray);
   }
   & a {
     font-family: var(--headerFont);

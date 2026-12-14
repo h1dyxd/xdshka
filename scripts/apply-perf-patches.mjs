@@ -485,6 +485,29 @@ try {
     from: `return (raw.charAt(0) === "/" ? "" : "/") + raw`,
     to: `return (document.body.dataset.basepath || "") /*aurelia-tip-base*/ + (raw.charAt(0) === "/" ? "" : "/") + raw`,
   },
+  {
+    // Маркеры карты: y в заметке — проценты сверху (Серые пики y=10, Пепельное море y=91),
+    // а в CRS.Simple широта растёт вверх — север и юг были перепутаны
+    name: "map markers: y counts from the top",
+    marker: "/*aurelia-map-y-top*/",
+    from: ".marker([(h * (m.y || 50)) / 100, (w * (m.x || 50)) / 100], {",
+    to: ".marker([(h * (100 - (m.y || 50))) / 100 /*aurelia-map-y-top*/, (w * (m.x || 50)) / 100], {",
+  },
+  {
+    // Картинка ниже рамки (телефон) — maxBounds держит её по центру и возвращает после
+    // автосдвига, верхние всплывашки обрезались. Пока всплывашка открыта, рамку снимаем.
+    name: "map popups: let autopan move the map",
+    marker: "/*aurelia-map-popup-pan*/",
+    from: "window.L.imageOverlay(imgUrl, bounds).addTo(map)",
+    to: 'window.L.imageOverlay(imgUrl, bounds).addTo(map); /*aurelia-map-popup-pan*/ map.on("autopanstart", function () { if (map.options.maxBounds) { map.__aureliaMb = map.options.maxBounds; map.setMaxBounds(null) } }); map.on("popupclose", function () { var b = map.__aureliaMb; map.__aureliaMb = null; if (b) map.setMaxBounds(b) })',
+  },
+  {
+    // Всплывашка не заходит под кнопки зума слева (они выше слоя всплывашек)
+    name: "map popups: keep clear of zoom buttons",
+    marker: "/*aurelia-map-popup-pad*/",
+    from: ".bindPopup(html, { closeButton: false, maxWidth: 260 })",
+    to: ".bindPopup(html, { closeButton: false, maxWidth: 260, autoPanPaddingTopLeft: [56, 8] /*aurelia-map-popup-pad*/ })",
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
