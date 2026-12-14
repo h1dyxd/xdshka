@@ -478,6 +478,13 @@ try {
     from: "aurelia-graph-canvas-late .8s var(--aurelia-ease,cubic-bezier(.4,0,.2,1)) .3s forwards",
     to: "aurelia-graph-canvas-late .35s var(--aurelia-ease,cubic-bezier(.4,0,.2,1)) .15s forwards",
   },
+  {
+    // «Открыть» в карточке графа: на Pages сайт лежит в /xdshka/, без базового пути ссылка давала 404
+    name: "graph tip link: keep site base path",
+    marker: "/*aurelia-tip-base*/",
+    from: `return (raw.charAt(0) === "/" ? "" : "/") + raw`,
+    to: `return (document.body.dataset.basepath || "") /*aurelia-tip-base*/ + (raw.charAt(0) === "/" ? "" : "/") + raw`,
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {
