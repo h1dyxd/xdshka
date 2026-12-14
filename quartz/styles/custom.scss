@@ -1884,6 +1884,7 @@ img.aurelia-parallax {
   position: fixed;
   inset: 0;
   width: auto;
+  aspect-ratio: auto;
   height: 100vh;
   height: 100dvh;
   margin: 0;
@@ -1953,7 +1954,9 @@ html.aurelia-map-lock {
   /* узкий телефон: всплывашка + отступ под кнопки зума (56px) помещаются в рамку */
   max-width: calc(100vw - 150px);
 }
-.aurelia-map-popup {
+/* .leaflet-popup-content впереди: leaflet.css грузится позже и с той же специфичностью
+   перебивал отступы p (1.3em) и цвет ссылки (#0078a8) */
+.leaflet-popup-content .aurelia-map-popup {
   /* Leaflet меряет ширину с white-space: nowrap у контейнера; text-wrap: pretty/balance
      у p и h3 снова включали перенос — замер давал самое длинное слово (~70px) */
   & :is(h3, p) {
@@ -1963,12 +1966,15 @@ html.aurelia-map-lock {
     font-family: var(--headerFont);
     font-size: 1.05rem;
     font-weight: 700;
-    margin: 0 0 0.3rem;
+    line-height: 1.25;
+    margin: 0 0 0.25rem;
     color: var(--aurelia-heading);
   }
   & p {
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.4rem;
     font-size: 0.85rem;
+    /* p { line-height: 1.6rem } из базы Quartz — для всплывашки слишком свободно */
+    line-height: 1.45;
     /* --gray на тёмном фоне не читается, как и у .aurelia-map-hint */
     color: var(--darkgray);
   }
@@ -2512,7 +2518,11 @@ html.aurelia-map-lock {
 }
 
 @media all and ($mobile) {
-  .aurelia-map { height: 380px; }
+  /* рамка по пропорциям картинки (переменную ставит тема), без пустых полос сверху и снизу */
+  .aurelia-map {
+    height: auto;
+    aspect-ratio: var(--aurelia-map-ratio, 16 / 9);
+  }
 }
 
 /* ─────────── Правая колонка на мобильных и планшетах: ровные карточки ── */

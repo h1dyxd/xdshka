@@ -58,3 +58,4 @@
 - **Git Bash подменяет `/xdshka` в переменных окружения на `C:/Program Files/Git/xdshka`:** при запуске node с такой переменной добавить `MSYS2_ENV_CONV_EXCL=<ИМЯ>`.
 - **`text-wrap` — сокращённая запись, она сбрасывает `text-wrap-mode`:** `text-wrap: pretty/balance` у потомка включает перенос, даже когда у родителя `white-space: nowrap`. Leaflet меряет ширину всплывашки именно так, и у нас замер давал самое длинное слово. Внутри всплывашек Leaflet — `text-wrap: inherit`.
 - **Leaflet `maxBounds` меньше окна карты:** карта жёстко центрируется по этой оси, а сдвиг (в том числе автосдвиг под всплывашку) откатывается на `moveend`. Поэтому на телефоне, где картинка ниже рамки, верхние всплывашки обрезались.
+- **`leaflet.css` подключается позже `custom.scss`:** при равной специфичности побеждает Leaflet (`.leaflet-popup-content p`, `.leaflet-container a`). Наши правила для карты писать с более сильным селектором, например `.leaflet-popup-content .aurelia-map-popup p`.

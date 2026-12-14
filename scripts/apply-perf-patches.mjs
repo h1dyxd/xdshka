@@ -186,10 +186,11 @@ try {
      Развёрнутый режим — класс .aurelia-map-full (стили в custom.scss), а не
      Fullscreen API: на iPhone он не работает для элементов, а класс одинаков везде. */
   {
+    // zoomSnap 0 — без шага: картинка вписывается в рамку точно (с шагом 0.1 оставались поля до 7%)
     name: "map: fractional zoomSnap/zoomDelta",
-    marker: "zoomSnap: 0.1",
+    marker: "/*aurelia-map-nosnap*/",
     from: "      minZoom: -3,\n      maxZoom: 3,\n      zoomControl: true,",
-    to: "      minZoom: -3,\n      maxZoom: 3,\n      zoomSnap: 0.1,\n      zoomDelta: 0.5,\n      zoomControl: true,",
+    to: "      minZoom: -3,\n      maxZoom: 3,\n      zoomSnap: 0 /*aurelia-map-nosnap*/,\n      zoomDelta: 0.5,\n      zoomControl: true,",
   },
   {
     name: "map: fit bounds remembered for fullscreen refit",
@@ -507,6 +508,13 @@ try {
     marker: "/*aurelia-map-popup-pad*/",
     from: ".bindPopup(html, { closeButton: false, maxWidth: 260 })",
     to: ".bindPopup(html, { closeButton: false, maxWidth: 260, autoPanPaddingTopLeft: [56, 8] /*aurelia-map-popup-pad*/ })",
+  },
+  {
+    // Пропорции картинки — в CSS-переменную: на телефоне рамка карты берёт их (custom.scss)
+    name: "map frame: image ratio for CSS",
+    marker: "/*aurelia-map-ratio*/",
+    from: "      var w = img.naturalWidth, h = img.naturalHeight",
+    to: '      var w = img.naturalWidth, h = img.naturalHeight; el.style.setProperty("--aurelia-map-ratio", w + " / " + h) /*aurelia-map-ratio*/',
   },
 ]
 
