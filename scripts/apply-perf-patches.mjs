@@ -540,38 +540,47 @@ const graphPatches = [
     to: 'style:{fontSize:We*15,fill:ze,fontFamily:Ne,stroke:{color:He,width:3,join:"round"}}',
   },
   {
-    // Подпись под точкой, видна сразу и не ловит курсор: иначе (даже невидимая) перекрывала соседние узлы для наведения
+    // Подпись под точкой, не ловит курсор: иначе (даже невидимая) перекрывала соседние узлы для наведения
     name: "graph: label under the node, remember radius",
     marker: "lu.__r=Tu",
     from: "lu.anchor.set(.5,1.2),lu.alpha=0,",
-    to: 'lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=1,lu.eventMode="none",',
+    to: 'lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=0,lu.eventMode="none",',
   },
   {
     name: "graph: label y offset by node radius",
-    marker: "(l.label.__r||0)+2",
+    marker: "Math.pow(P.k,-.5)+3/P.k",
     from: "l.label&&l.label.position.set(F+R/2,A+O/2)",
-    to: "l.label&&l.label.position.set(F+R/2,A+O/2+(l.label.__r||0)+2)",
+    // кружок уменьшен в k^-0.5 (см. qe), отступ подписи — от видимого края
+    to: "l.label&&l.label.position.set(F+R/2,A+O/2+(l.label.__r||0)*Math.pow(P.k,-.5)+3/P.k)",
   },
   {
+    // Подпись на экране ≈10.5·k^0.22 px в обоих графах (без деления на scale графа: у полного он другой)
     name: "graph: label scale grows slower than zoom",
     marker: "/*aurelia-graph-labelscale*/",
     from: "function qe(){for(var i=1/qu,l=i*1.1,F=0;",
-    to: "function qe(){for(var i=1.28/qu*Math.pow(P.k,-.78)/*aurelia-graph-labelscale*/,l=i*1.15,F=0;",
+    to: "function qe(){for(var i=1.164*Math.pow(P.k,-.78)/*aurelia-graph-labelscale*/,l=i*1.15,F=0;",
   },
   {
-    // Подписи видны при любом зуме (раньше проявлялись только к зуму ~2)
+    // Прозрачность подписей целиком задаёт qe() (зум и наведение), здесь не трогаем
     name: "graph: labels always visible",
     marker: "/*aurelia-graph-labels-always*/",
     from: "F=Math.max((l-1)/3.75,0)",
     to: "F=1/*aurelia-graph-labels-always*/",
   },
   {
-    // Подпись, перекрывающая более важную, прячется: важнее наведённый узел, текущая страница,
-    // потом узлы с большим радиусом (больше связей). Перекрытие считаем в координатах сцены.
-    name: "graph: hide labels that overlap more important ones",
-    marker: "/*aurelia-graph-cull*/",
+    // Подписи: только у наведённого кружка, все — при сильном приближении (плавно, зум 2.2–2.8).
+    // Кружки растут с зумом как k^0.5 (масштаб узла k^-0.5), а не как k.
+    name: "graph: labels on strong zoom or hover, nodes grow slower",
+    marker: "/*aurelia-graph-lod*/",
     from: "A.label.scale.set(i)}}function Ke(){",
-    to: "A.label.scale.set(i)}for(var Q=function(x){var s=x.simulationData.id;return(s===_u?4e9:0)+(s===m?2e9:0)+(x.label.__r||0)},B=L.slice().sort(function(x,y){return Q(y)-Q(x)}),G=[],pd=2/P.k,F=0;F<B.length;F++){var X=B[F].label,w=X.width/2+pd,h=X.height+pd,x0=X.position.x-w,x1=X.position.x+w,y0=X.position.y-pd,y1=X.position.y+h,ok=!0;for(var g=0;g<G.length;g++){var b=G[g];if(x0<b[1]&&x1>b[0]&&y0<b[3]&&y1>b[2]){ok=!1;break}}X.alpha=ok?1:0;ok&&G.push([x0,x1,y0,y1])}/*aurelia-graph-cull*/}function Ke(){",
+    to: "A.label.scale.set(i)}for(var kk=P.k,fz=Math.min(1,Math.max(0,(kk-2.2)/.6)),ns=Math.pow(kk,-.5),F=0;F<L.length;F++){L[F].label.alpha=L[F].simulationData.id===_u?1:fz;L[F].gfx.scale.set(ns)}/*aurelia-graph-lod*/}function Ke(){",
+  },
+  {
+    // Связи тоньше и почти не толстеют с зумом: на экране 0.7·k^0.25 px (было k px)
+    name: "graph: thin links",
+    marker: "width:.7*Math.pow(P.k,-.75)",
+    from: "v.gfx.stroke({alpha:v.alpha,width:1,color:v.color})",
+    to: "v.gfx.stroke({alpha:v.alpha,width:.7*Math.pow(P.k,-.75),color:v.color})",
   },
   {
     name: "graph: rescale labels on zoom",
