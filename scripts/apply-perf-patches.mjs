@@ -463,6 +463,14 @@ try {
     to: `            aureliaGraphMarkDirty() /*aurelia-graph-tick-dirty*/
             var lists = window.__aureliaGraphApps || []`,
   },
+  {
+    // Троттлинг вечного цикла графа узнавал его по postscript.js — так скрипты зовутся только на
+    // dev-сервере; в сборке для Pages они в static/scripts/script-N-<хэш>.js, и цикл шёл 60 к/с
+    name: "graph rAF throttle: production script names",
+    marker: "/*aurelia-raf-prod*/",
+    from: `if (st.indexOf("postscript.js") === -1) return origRAF(cb)`,
+    to: `if (st.indexOf("postscript.js") === -1 && st.indexOf("/static/scripts/script-") === -1 /*aurelia-raf-prod*/) return origRAF(cb)`,
+  },
 ]
 
 for (const rel of ["dist/index.js", "dist/components/index.js"]) {

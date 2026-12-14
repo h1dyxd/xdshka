@@ -129,10 +129,10 @@ body::after {
 }
 
 /* Без GPU (класс aurelia-soft ставит скрипт темы, см. scripts/apply-perf-patches.mjs):
-   полноэкранные fixed-слои и граф (WebGL) — самое дорогое для софтверного рендера. */
+   полноэкранные fixed-слои — самое дорогое для софтверного рендера. Граф остаётся:
+   он рисуется только при взаимодействии (тема), в простое не нагружает. */
 html.aurelia-soft body::before,
-html.aurelia-soft body::after,
-html.aurelia-soft .sidebar.right > .graph {
+html.aurelia-soft body::after {
   display: none;
 }
 
@@ -167,8 +167,12 @@ html.aurelia-soft {
   & .aurelia-gate-phrase { filter: none; transition: opacity 0.4s linear; }
   & .aurelia-gate-stage.aurelia-exit { filter: none; }
   & .aurelia-tilt { transform-style: flat; will-change: auto; }
+  /* вместо размытия — полупрозрачный фон, иначе страница за окном видна как есть */
   & .search-container,
-  & .graph > .global-graph-outer { backdrop-filter: none; }
+  & .graph > .global-graph-outer {
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--light) 85%, transparent);
+  }
 }
 
 /* ─────────────────────────── Выделение и скроллбар ──────────────────── */
@@ -2824,10 +2828,6 @@ html.aurelia-map-lock {
   }
   .sidebar.right:has(> .aurelia-music) > .graph {
     /* 125px (симметрия без плеера) − 42px (панель) − 19.2px (gap сайдбара) */
-    margin-top: 64px;
-  }
-  /* aurelia-soft прячет граф: его отступ под сдвинутый плеер переходит следующему блоку */
-  html.aurelia-soft .sidebar.right:has(> .aurelia-music) > .graph + * {
     margin-top: 64px;
   }
 }
