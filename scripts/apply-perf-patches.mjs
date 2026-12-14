@@ -540,10 +540,11 @@ const graphPatches = [
     to: 'style:{fontSize:We*15,fill:ze,fontFamily:Ne,stroke:{color:He,width:3,join:"round"}}',
   },
   {
+    // Подпись под точкой, видна сразу и не ловит курсор: иначе (даже невидимая) перекрывала соседние узлы для наведения
     name: "graph: label under the node, remember radius",
     marker: "lu.__r=Tu",
     from: "lu.anchor.set(.5,1.2),lu.alpha=0,",
-    to: "lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=1,",
+    to: 'lu.anchor.set(.5,0),lu.__r=Tu,lu.alpha=1,lu.eventMode="none",',
   },
   {
     name: "graph: label y offset by node radius",
